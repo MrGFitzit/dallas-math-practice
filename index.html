@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Arcade</title>
+<meta name="claude:search" content="A classroom math arcade home page that collects 5th grade math review games in one place. Students pick a game cabinet and press Play to open it. Night-blue arcade hallway with glowing cabinet cards, each showing a small preview screen and the skill it practices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE a bright, friendly arcade lobby for 5th graders; one link for every class game
+   IDEA an arcade hallway: each game is a cabinet with a marquee, a glowing screen and a Play button
+   PICTURE the row of cabinets itself, large, right under the title
+   COLOUR night-blue hall (same as the games), packet-yellow marquees, green Play, pink/blue screen glows
+   TYPE Baloo 2 display + Nunito text — matches Division Dash and Decimal Zap
+   LAYOUT title bar, topic chips, cabinet grid, how-to strip; phone stacks one cabinet per row */
+:root{color-scheme:dark;--bg:#101a3a;--panel:#18275a;--panel2:#22357a;--ink:#f4f6ff;--soft:#aab6e8;--hl:#ffd23f;--good:#3ee08f;--bad:#ff5a3c;--tile:#fff7e0;--tileInk:#1b2450;--blue:#8fd3ff;--pink:#ff8fc7;--orange:#ffb36b}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:radial-gradient(120% 70% at 50% 0%,#1d2f70 0%,var(--bg) 62%);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--hl);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><div class="wrap">
+
+<style>
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
+h1{font:800 clamp(36px,6vw,56px)/1 'Baloo 2',sans-serif;margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
+.lede{margin:6px 0 0;color:var(--soft);font-weight:700;font-size:17px;max-width:46ch}
+.count{background:var(--panel);border-radius:14px;padding:6px 16px;text-align:center}
+.count b{display:block;font:800 26px/1.1 'Baloo 2',sans-serif;color:var(--hl);font-variant-numeric:tabular-nums}
+.count small{color:var(--soft);font-size:13px;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.chip{font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid transparent;border-radius:999px;padding:8px 16px;cursor:pointer;min-height:44px}
+.chip:hover{border-color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--hl);color:var(--tileInk)}
+</style>
+<header class="top">
+  <div>
+    <h1>Math <span>Arcade</span></h1>
+    <p class="lede">Pick a cabinet, press Play, and practice the skills from class.</p>
+  </div>
+  <div class="count" aria-live="polite"><b id="n">0</b><small>games</small></div>
+</header>
+<div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
+
+<style>
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px;margin-top:14px}
+.cab{position:relative;display:grid;grid-template-rows:auto auto 1fr auto;background:linear-gradient(180deg,var(--panel2),var(--panel) 40%);border-radius:24px 24px 18px 18px;padding:0 16px 18px;box-shadow:inset 0 0 0 3px #2c4096,0 14px 0 -4px #0b1330;transition:transform .2s}
+.cab:hover{transform:translateY(-4px)}
+.marq{margin:0 -16px;padding:10px 16px 8px;border-radius:24px 24px 0 0;background:var(--hl);color:var(--tileInk);text-align:center;font:800 26px/1.1 'Baloo 2',sans-serif;box-shadow:0 0 28px rgba(255,210,63,.35)}
+.screen{margin:16px 6px 0;border-radius:16px;background:#0a1230;border:4px solid #0b1330;box-shadow:0 0 0 3px #3a4f9e,0 0 30px var(--glow,rgba(143,211,255,.25));aspect-ratio:16/10;overflow:hidden;display:grid;place-items:center}
+.screen svg{width:100%;height:100%;display:block}
+.info{padding:14px 4px 0;display:grid;gap:8px;align-content:start}
+.skill{font-weight:800;font-size:17px;line-height:1.35}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font:800 13px Nunito,sans-serif;padding:3px 10px;border-radius:999px;background:#0f1a44;color:var(--soft)}
+.tag.t{color:var(--tileInk);background:var(--blue)}
+.play{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:52px;border-radius:14px;background:var(--good);color:#073823;text-decoration:none;font:800 22px 'Baloo 2',sans-serif;box-shadow:0 5px 0 #1f9a5f;transition:transform .1s,box-shadow .1s}
+.play:hover{filter:brightness(1.07)}
+.play:active{transform:translateY(4px);box-shadow:0 1px 0 #1f9a5f}
+.play svg{width:20px;height:20px}
+.cab.soon{opacity:.62;box-shadow:inset 0 0 0 3px #2c4096}
+.cab.soon .marq{background:#2c4096;color:var(--soft);box-shadow:none}
+.cab.soon .play{background:#22357a;color:var(--soft);box-shadow:none;cursor:default}
+.empty{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:800;padding:30px}
+</style>
+<main class="hall" id="hall" aria-label="Games"></main>
+
+<style>
+.how{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.step{background:rgba(0,0,0,.18);border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.step b{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--hl);color:var(--tileInk);font:800 18px 'Baloo 2',sans-serif}
+.step p{margin:0;font-weight:700;color:var(--soft)}
+.step p strong{color:var(--ink)}
+</style>
+<section class="how" aria-label="How to play">
+  <div class="step"><b>1</b><p><strong>Choose a game</strong> that matches what we are learning.</p></div>
+  <div class="step"><b>2</b><p><strong>Press Play.</strong> Use Back to come back here.</p></div>
+  <div class="step"><b>3</b><p><strong>Read the coach</strong> when you get zapped, then try again.</p></div>
+</section>
+
+</div>
+<script>
+{
+  // Add a new game here: one object per cabinet.
+  const GAMES = [
+    { title: "Division Dash", skill: "Solve division word problems with bar models and long division, step by step.",
+      topic: "Division", lessons: "Go Math 2.4 & 2.5", url: "division-dash/", art: "div", glow: "rgba(255,210,63,.28)" },
+    { title: "Decimal Zap", skill: "Hop the decimal point to the right place when you multiply or divide by 10, 100, 0.1 and 0.01.",
+      topic: "Decimals", lessons: "Powers of 10", url: "decimal-zap/", art: "dec", glow: "rgba(255,143,199,.3)" },
+    { title: "Data Drop", skill: "Build line plots and stem-and-leaf plots from a survey story, then find the range, mode, median and mean.",
+      topic: "Data", lessons: "Line plots & stem-and-leaf", url: "data-drop/", art: "data", glow: "rgba(79,201,255,.3)" },
+    { title: "Value Vault", skill: "Crack the vault with number sense: place value moves, number forms, comparing and rounding decimals, powers of 10 and estimating.",
+      topic: "Number sense", lessons: "Place value & estimation", url: "value-vault/", art: "vault", glow: "rgba(62,224,143,.28)" },
+    { title: "Shape Spin", skill: "Spin 3D solids, count faces, edges and vertices, sort them, then measure boxes and find volume, even composite figures.",
+      topic: "Geometry", lessons: "3D shapes & volume", url: "shape-spin/", art: "spin", glow: "rgba(255,179,107,.3)" },
+    { title: "Next game", skill: "A new cabinet is on its way. Check back soon!", topic: "", lessons: "", url: "", art: "soon", glow: "rgba(143,211,255,.15)" },
+  ];
+
+  const ART = {
+    div: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="18" y="14" width="124" height="22" rx="4" fill="#8fd3ff"/>
+      ${[0,1,2,3].map(i=>`<rect x="${18+i*31}" y="14" width="31" height="22" fill="none" stroke="#1b2450" stroke-width="2"/>`).join('')}
+      <text x="80" y="10" fill="#ffd23f" font-family="Baloo 2" font-weight="800" font-size="9" text-anchor="middle">96</text>
+      <text x="36" y="62" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="20">4</text>
+      <path d="M50 46 v22 M50 46 h70" stroke="#fff7e0" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <text x="58" y="64" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="20">9 6</text>
+      <text x="58" y="42" fill="#3ee08f" font-family="Baloo 2" font-weight="800" font-size="16">2 4</text>
+      <rect x="56" y="70" width="24" height="18" rx="4" fill="#ffd23f"/>
+      <text x="61" y="84" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="15">8</text>
+      <path d="M128 60 l-8 12 h7 l-6 12" stroke="#ff5a3c" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>`,
+    dec: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      ${["3","4","7","0"].map((d,i)=>`<rect x="${22+i*30}" y="36" width="26" height="34" rx="5" fill="${d==="0"?"#ffe3f1":"#fff7e0"}"/><text x="${35+i*30}" y="62" fill="${d==="0"?"#c2186b":"#1b2450"}" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">${d}</text>`).join('')}
+      <circle cx="80" cy="74" r="6" fill="#ffd23f"/>
+      <circle cx="78" cy="73" r="1.2" fill="#1b2450"/><circle cx="82" cy="73" r="1.2" fill="#1b2450"/>
+      <path d="M80 30 q15 -18 30 0" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-dasharray="4 4"/>
+      <path d="M106 24 l5 7 l-8 1" stroke="#8fd3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+      <text x="80" y="92" fill="#aab6e8" font-family="Nunito" font-weight="800" font-size="9" text-anchor="middle">× 10</text></svg>`,
+    data: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M14 66 H82" stroke="#aab6e8" stroke-width="2.5"/>
+      ${[0,1,2,3,4].map(i=>`<path d="M${20+i*14} 62 v8" stroke="#aab6e8" stroke-width="2"/><text x="${20+i*14}" y="80" fill="#aab6e8" font-family="Nunito" font-weight="800" font-size="8" text-anchor="middle">${i+3}</text>`).join('')}
+      ${[[0,0],[1,0],[1,1],[1,2],[2,0],[2,1],[4,0]].map(([c,r])=>`<text x="${20+c*14}" y="${58-r*11}" fill="${c===1&&r===2?'#ffd23f':'#fff'}" font-family="Baloo 2" font-weight="800" font-size="12" text-anchor="middle">X</text>`).join('')}
+      <path d="M112 20 V84" stroke="#aab6e8" stroke-width="2.5"/>
+      ${[["2","5 8"],["3","1 4 4"],["4","0 6"]].map(([s,l],i)=>`<text x="104" y="${38+i*18}" fill="#ff9b3d" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">${s}</text><text x="119" y="${38+i*18}" fill="#4fc9ff" font-family="Baloo 2" font-weight="800" font-size="15">${l}</text>`).join('')}</svg>`,
+    vault: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="20" y="14" width="72" height="72" rx="10" fill="#22357a" stroke="#8fa2dc" stroke-width="3"/>
+      <circle cx="56" cy="50" r="20" fill="none" stroke="#fff7e0" stroke-width="4"/>
+      <path d="M36 50 H76 M46 33 L66 67 M66 33 L46 67" stroke="#fff7e0" stroke-width="3"/>
+      <circle cx="56" cy="50" r="5" fill="#ffd23f"/>
+      <text x="124" y="46" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="18" text-anchor="middle">3.<tspan fill="#ffd23f">4</tspan>07</text>
+      <rect x="104" y="62" width="10" height="13" rx="3" fill="#3ee08f"/><rect x="118" y="62" width="10" height="13" rx="3" fill="#3ee08f"/><rect x="132" y="62" width="10" height="13" rx="3" fill="#3a4f9e"/>
+      <path d="M106 62 v-6 a3 3 0 0 1 6 0 M120 62 v-6 a3 3 0 0 1 6 0" stroke="#3ee08f" stroke-width="2" fill="none"/><path d="M134 62 v-4 a3 3 0 0 1 6 0 v4" stroke="#3a4f9e" stroke-width="2" fill="none"/></svg>`,
+    spin: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M28 58 L62 44 L96 58 L62 72 Z" fill="#ffd23f"/><path d="M28 58 V80 L62 94 V72 Z" fill="#ff9a4d"/><path d="M96 58 V80 L62 94 V72 Z" fill="#d9752e"/>
+      <path d="M46 51 L80 37 L80 59 L62 66 L46 59 Z" fill="none"/>
+      <path d="M46 36 L68 27 L90 36 L68 45 Z" fill="#cdeeff"/><path d="M46 36 V51 L68 60 V45 Z" fill="#8fd3ff"/><path d="M90 36 V51 L68 60 V45 Z" fill="#5fb0e0"/>
+      <path d="M28 80 L62 94 L96 80" stroke="#1b2450" stroke-width="2" fill="none"/>
+      <rect x="104" y="20" width="46" height="18" rx="6" fill="#fff7e0"/><text x="127" y="33" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">V = B × h</text>
+      <path d="M118 66 a16 8 0 1 1 -6 -10" stroke="#aab6e8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M108 52 l4 5 l-6 1" stroke="#aab6e8" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>`,
+    soon: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <text x="80" y="62" fill="#3a4f9e" font-family="Baloo 2" font-weight="800" font-size="40" text-anchor="middle">?</text></svg>`,
+  };
+  const playIcon = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 3 L17 10 L5 17 Z" fill="currentColor"/></svg>`;
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  let filter = "All";
+  try { const f = localStorage.getItem("arcade-filter"); if (f) filter = f; } catch (e) {}
+  const topics = ["All", ...new Set(GAMES.map(g => g.topic).filter(Boolean))];
+  if (!topics.includes(filter)) filter = "All";
+
+  const chips = document.getElementById("chips"), hall = document.getElementById("hall");
+  function renderChips() {
+    chips.innerHTML = topics.map(t => `<button type="button" class="chip" aria-pressed="${t === filter}" data-t="${esc(t)}">${esc(t)}</button>`).join("");
+  }
+  function renderHall() {
+    const list = GAMES.filter(g => filter === "All" ? true : g.topic === filter);
+    document.getElementById("n").textContent = GAMES.filter(g => g.url).length;
+    hall.innerHTML = list.length ? list.map(g => {
+      const live = !!g.url;
+      return `<article class="cab${live ? "" : " soon"}" style="--glow:${g.glow}">
+        <div class="marq">${esc(g.title)}</div>
+        <div class="screen">${ART[g.art] || ART.soon}</div>
+        <div class="info">
+          <div class="skill">${esc(g.skill)}</div>
+          ${live ? `<div class="tags"><span class="tag t">${esc(g.topic)}</span><span class="tag">${esc(g.lessons)}</span></div>` : ""}
+        </div>
+        ${live ? `<a class="play" href="${esc(g.url)}" >${playIcon}Play</a>`
+               : `<span class="play" aria-disabled="true">Coming soon</span>`}
+      </article>`;
+    }).join("") : `<p class="empty">No games in this topic yet.</p>`;
+  }
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    filter = b.dataset.t;
+    try { localStorage.setItem("arcade-filter", filter); } catch (e) {}
+    renderChips(); renderHall();
+  });
+  renderChips(); renderHall();
+}
+</script>
+</body></html>

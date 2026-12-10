@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Value Vault</title>
+<meta name="claude:search" content="Value Vault is a classroom number sense arcade game for 5th graders. Players crack a vault by answering ten quick challenges on place value, number forms, comparing and rounding decimals, multiplying and dividing by powers of 10, and estimating. Each miss gets a hint from an animated photo coach, Mr. Dallas, and textbook-style worked steps with place value charts, number lines and long division.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE classroom arcade game for 5th graders, sibling of Decimal Zap, Division Dash and Data Drop
+   IDEA a bank vault cabinet: every right answer lights one of ten locks; ten locks open the door
+   PICTURE the big number on the cabinet screen with its digits, chart, number line or cards to tap
+   COLOUR night-blue cabinet, packet-yellow highlights, sky-blue second digit, green right, red-orange miss
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT top bar (title, score), skill chips, lock row, cabinet (question, answer, steps), coach panel; phone stacks the same order */
+:root{color-scheme:dark;--bg:#0f1d3a;--panel:#172a57;--panel2:#213a78;--line:#2d4596;--ink:#f3f6ff;--soft:#aab7e6;--hl:#ffd23f;--sky:#4fc9ff;--org:#ff9b3d;--good:#3ee08f;--bad:#ff5f4a}
+*{box-sizing:border-box;min-width:0}
+html{height:100%;background:#0f1d3a}
+body{margin:0;min-height:100%;background:radial-gradient(120% 80% at 50% 0%,#1c3170 0%,var(--bg) 60%);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-block:16px 28px;padding-left:max(3vw,16px);padding-right:max(3vw,16px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:800 clamp(30px,5vw,42px)/1.05 'Baloo 2',sans-serif;margin:0}
+h1 span{color:var(--hl)}
+.brand{color:var(--soft);font-weight:800;font-size:14px;margin:0}
+.stats{display:flex;gap:8px}
+.stat{background:var(--panel);border-radius:14px;padding:6px 14px;text-align:center}
+.stat b{display:block;font:800 22px/1.1 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+.stat small{color:var(--soft);font-size:13px}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;align-items:center}
+.chip{font:800 16px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:2px solid transparent;border-radius:999px;padding:7px 14px;cursor:pointer;min-height:42px}
+.chip:hover{border-color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--hl);color:#1b2450}
+.opt{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:15px;margin-left:auto}
+.opt input{width:20px;height:20px;accent-color:var(--hl)}
+.locks{display:flex;gap:8px;justify-content:center;margin:14px 0 0;flex-wrap:wrap}
+.lk{width:34px;height:40px;display:grid;place-items:center}
+.lk svg{width:100%;height:100%}
+.lk.on{animation:pop .4s ease-out}
+@keyframes pop{50%{transform:scale(1.25)}}
+.cab{background:var(--panel);border-radius:26px;margin-top:10px;padding:clamp(14px,3vw,26px);box-shadow:inset 0 0 0 3px var(--line)}
+.prog{color:var(--soft);font-weight:800;font-size:14px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h2{font:800 clamp(22px,3.6vw,30px)/1.2 'Baloo 2',sans-serif;margin:6px 0 10px;text-wrap:balance}
+.big{font:800 clamp(44px,10vw,80px)/1 'Baloo 2',sans-serif;text-align:center;margin:8px 0 14px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.y{color:var(--hl)}.b{color:var(--sky)}.o{color:var(--org)}.g{color:var(--good)}.ghost{color:#6f7fb8}
+.big .y,.big .b{text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin:0 2px;font-weight:800}
+.fr b{border-bottom:2px solid currentColor;padding:0 3px 1px}
+.fr i{font-style:normal;padding:1px 3px 0}
+.expr{font:800 clamp(20px,3.4vw,28px)/1.6 'Baloo 2',sans-serif;text-align:center;background:#0c1830;border-radius:16px;padding:12px 14px;margin:6px 0 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.tile{font:800 22px/1.25 'Baloo 2',sans-serif;background:#fff7e0;color:#1b2450;border:0;border-radius:16px;padding:12px 14px;min-height:64px;cursor:pointer;box-shadow:0 5px 0 #c9b98a;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.tile small{display:block;font:700 14px Nunito,sans-serif;color:#5a6390}
+.tile:hover{filter:brightness(1.05)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 #c9b98a}
+.tile.wrong{background:#ffd5cf;animation:shake .35s;opacity:.7}
+.tile.right{background:var(--good);box-shadow:0 5px 0 #1f9a5f}
+.tile:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cards .tile{font-size:clamp(26px,4.4vw,34px);font-variant-numeric:tabular-nums}
+.sym .tile{font-size:40px}
+.btn{font:800 18px Nunito,sans-serif;border:0;border-radius:14px;padding:12px 20px;min-height:50px;cursor:pointer;background:var(--hl);color:#1b2450}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--soft)}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+input.ans{font:800 26px 'Baloo 2',sans-serif;width:8em;padding:6px 14px;border-radius:12px;border:2px solid var(--soft);background:#0c1830;color:var(--ink);min-height:54px;font-variant-numeric:tabular-nums}
+input.ans.wrong{border-color:var(--bad);animation:shake .35s}
+.fb{min-height:26px;font-weight:800;margin-top:10px;font-size:17px}
+.fb.good{color:var(--good)}.fb.bad{color:var(--bad)}
+.nl{background:#0c1830;border-radius:16px;padding:14px 18px 8px;margin:4px 0 14px}
+.nl svg{width:100%;height:auto;display:block}
+.work{background:#0c1830;border-radius:16px;padding:14px 16px;margin-top:14px}
+.work h4{margin:0 0 8px;font:800 19px 'Baloo 2',sans-serif;color:var(--hl)}
+.work ol{margin:6px 0;padding-left:22px}
+.work li{margin:4px 0}
+.wrow{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+.pvc{border-collapse:collapse;font-variant-numeric:tabular-nums;margin:6px 0}
+.pvc th{font:800 11px/1.15 Nunito,sans-serif;color:var(--soft);padding:4px 3px;border:2px solid var(--line);width:58px;text-align:center;vertical-align:bottom}
+.pvc td{font:800 28px/1.1 'Baloo 2',sans-serif;text-align:center;border:2px solid var(--line);padding:4px 2px;height:46px}
+.pvc th.pt,.pvc td.pt{width:16px;border-left:0;border-right:0;padding:0}
+.pvc tr.hop td{font:800 13px Nunito,sans-serif;color:var(--hl);border:0;height:auto;padding-top:4px}
+.pvc td.lab{font:800 13px Nunito,sans-serif;color:var(--soft);border:0;text-align:right;padding-right:8px;width:auto}
+.al{display:inline-grid;font:800 30px/1.2 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums;column-gap:0}
+.al span{text-align:center;min-width:.62em}
+.al .ul{border-bottom:3px solid var(--ink)}
+.al .op{padding-right:8px}
+.al .pick{background:var(--good);color:#06301b;border-radius:4px}
+.ld{display:inline-grid;font:800 28px/1.15 'Baloo 2',sans-serif;font-variant-numeric:tabular-nums}
+.ld span{text-align:center;min-width:.7em;padding:0 2px}
+.ld .qd{color:var(--good)}
+.ld .br{border-top:3px solid var(--ink)}
+.ld .bl{border-left:3px solid var(--ink)}
+.ld .ul{border-bottom:3px solid var(--ink)}
+.ld .bd{color:var(--sky)}
+.rule{background:var(--panel2);border-left:6px solid var(--hl);border-radius:12px;padding:8px 14px;margin:8px 0;font-weight:700}
+.coach{margin-top:14px;background:var(--panel);border-radius:18px;padding:12px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.av{width:104px;height:104px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#ffe27a,#f2b705);box-shadow:0 0 0 4px var(--hl),0 0 24px rgba(255,210,63,.35);animation:float 3.2s ease-in-out infinite}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;transform-origin:50% 90%}
+.av.talk img{animation:talk .3s ease-in-out infinite}
+.av.yay{animation:hop .45s ease-out 2}
+.av.oops{animation:shake .4s}
+@keyframes float{50%{transform:translateY(-5px)}}
+@keyframes talk{50%{transform:translateY(-3px) rotate(-2deg) scale(1.04)}}
+@keyframes hop{40%{transform:translateY(-14px) scale(1.04)}}
+.bub{position:relative;background:#fff7e0;color:#1b2450;border-radius:16px;padding:10px 16px;font-size:17px;align-self:center}
+.bub::before{content:"";position:absolute;left:-12px;top:28px;border:8px solid transparent;border-right:12px solid #fff7e0;border-left:0}
+.bub .y{color:#a67c00}.bub .b{color:#0a7fbd}
+.bub .who{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 2px;font:800 15px Nunito,sans-serif;color:#5a6390}
+.say{font:800 14px Nunito,sans-serif;border:2px solid #1b2450;background:#fff;color:#1b2450;border-radius:999px;padding:4px 12px;min-height:36px;cursor:pointer}
+.say[aria-pressed=true]{background:#1b2450;color:#fff7e0}
+#coach{animation:fadein .35s ease-out}
+#coach p{margin:2px 0}
+@keyframes fadein{from{opacity:.4;transform:translateY(4px)}}
+.done{text-align:center}
+.door{width:min(260px,70vw);margin:0 auto;display:block}
+.door .dr{transform-origin:40px 70px;animation:open 1.2s .3s ease-in-out forwards}
+@keyframes open{to{transform:scaleX(.18)}}
+.stars{font:800 48px/1 'Baloo 2',sans-serif;color:var(--hl);letter-spacing:6px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin:14px 0}
+.sum div{background:var(--panel2);border-radius:14px;padding:10px}
+.sum b{display:block;font:800 26px/1.1 'Baloo 2',sans-serif}
+.sum small{color:var(--soft);font-weight:800}
+.sheet{margin:18px auto 0;max-width:540px;background:#fff7e0;color:#1b2450;border-radius:16px;padding:12px 16px;text-align:left;box-shadow:0 5px 0 #c9b98a;display:flex;gap:14px;align-items:center}
+.sheet svg{flex:none;width:40px;height:48px}
+.sheet b{display:block;font:800 21px/1.2 'Baloo 2',sans-serif}
+.sheet small{display:block;font-weight:700;font-size:14px;color:#4a5684}
+.foot{margin-top:18px;color:var(--soft);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.av{width:64px;height:64px}.coach{gap:14px;padding:10px 12px}.bub::before{top:18px}.bub{font-size:16px}.pvc th{width:40px;font-size:10px}.pvc td{font-size:22px;height:38px}.opt{margin-left:0}.locks{gap:4px}.lk{width:28px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Value <span>Vault</span></h1><p class="brand">Teacher Dallas · Number sense</p></div>
+    <div class="stats"><div class="stat"><b id="sc">0</b><small>points</small></div><div class="stat"><b id="qn">1/10</b><small>lock</small></div><div class="stat"><b id="sk">0</b><small>streak</small></div></div>
+  </div>
+  <div class="modes" role="group" aria-label="Skill">
+    <button class="chip" data-m="mix">Mix it up</button>
+    <button class="chip" data-m="pv">Place value moves</button>
+    <button class="chip" data-m="forms">Number forms</button>
+    <button class="chip" data-m="cmp">Compare</button>
+    <button class="chip" data-m="rnd">Rounding</button>
+    <button class="chip" data-m="p10">Powers of 10</button>
+    <button class="chip" data-m="est">Estimate</button>
+    <label class="opt"><input type="checkbox" id="coachOn" checked> Coach hints</label>
+  </div>
+  <div class="locks" id="locks" aria-label="Vault locks"></div>
+  <div class="cab" id="cab" aria-live="polite"></div>
+  <!-- Coach slot: same markup and functions as Data Drop (setCoach / speak). Swap the img to change the avatar. -->
+  <div class="coach"><div class="av" id="av"><img src="data:image/webp;base64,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MWU3LTQ3M2QtYTIxMC04ZGNjOTkyMTUzYzQAAAADlGp1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALlqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJZ8zzIH1HQ/KxOF6EeWhL8AAABtY2JvcqNpZGM6Zm9ybWF0amltYWdlL3dlYnBqaW5zdGFuY2VJRHgseG1wOmlpZDphOTkyZTUxOS02MGFkLTQwNzgtODNmZS05MjFhN2VmMGE3NjBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo3HQzPqnQXo/kLTcyfaEbDgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggeVlZGdRN4FsUJkF2n9StmZ2PAnUZPLwBUHkZkbjPoMikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaNqQOMVP0yZuNzKAMzfDkZQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPdFLgz64Fdj6rK0lXw3L2s/Ndjxe4rBd4qKzfdErcnZZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GR9CZmxlbmd0aBkWhwAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg5NmI1YWEwLTExZTctNDczZC1hMjEwLThkY2M5OTIxNTNjNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmZlNzQ0YTIxLWQwMWEtNDRkNi05NzcwLTk2ZjJjMDc1ODQyNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB5WVkZ1E3gWxQmQXaf1K2ZnY8CdRk8vAFQeRmRuM+gyKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggZgASH6vEKQomIzfpK12cSzqebGKI5CtKLc+sGRXRfPWiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggAMKg5JuEvrFKWmG98R+0O2KS4Z+Si3DVQrKPyff+oPd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAVxuJaoAUxvQ5cgwe2Gd1fulBntSzWyuHnxjSST09xmmDs1TU632SWXAkBZvFRtEb8HjZy/k2djhaR6ak3yw4UA" alt="Mr. Dallas"></div><div class="bub"><p class="who">Mr. Dallas says <button type="button" class="say" id="say" aria-pressed="false">Listen</button></p><div id="coach"></div></div></div>
+  <div class="foot"><span>MA.5.NSO.1.1 · 1.2 · 1.3 · 1.4 · 1.5 · 2.5 · estimation for 2.3 and 2.4</span><span>© 2026 Teacher Dallas. All rights reserved.</span></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P10=e=>Math.pow(10,e);
+const fr=(a,b)=>`<span class="fr"><b>${a}</b><i>${b}</i></span>`;
+const commas=w=>String(w).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+// numbers are kept as whole thousandths (t) so there is no float error
+function fmt(t,dp,noComma){const w=Math.floor(t/1000);let f=String(t%1000).padStart(3,'0');
+  if(dp==null){f=f.replace(/0+$/,'')}else f=f.slice(0,dp);const ws=noComma||w<1000?String(w):commas(w);return f?ws+'.'+f:ws}
+function parseT(s){s=String(s).replace(/[\s,]/g,'');if(!/^\d*\.?\d*$/.test(s)||!/\d/.test(s))return null;
+  let [w,f='']=s.split('.');if(f.length>3&&/[1-9]/.test(f.slice(3)))return -1;f=(f+'000').slice(0,3);return (+w||0)*1000+ +f}
+const dpOf=t=>t%1000===0?0:t%100===0?1:t%10===0?2:3;
+const PLACE={5:'hundred thousands',4:'ten thousands',3:'thousands',2:'hundreds',1:'tens',0:'ones','-1':'tenths','-2':'hundredths','-3':'thousandths'};
+const PSING={5:'hundred thousand',4:'ten thousand',3:'thousand',2:'hundred',1:'ten',0:'one','-1':'tenth','-2':'hundredth','-3':'thousandth'};
+const PVAL={5:'100,000',4:'10,000',3:'1,000',2:'100',1:'10',0:'1'};
+const digitAt=(t,e)=>Math.floor(t/P10(e+3))%10;
+const topE=t=>{let e=5;while(e>0&&digitAt(t,e)===0)e--;return e};
+// ---------- pictures
+function chart(rows,o={}){ // rows:[{t,lab,dp}] ; o:{lo,hi,hl:{e:cls},ghost:true,hop:{from,to}}
+  const hi=o.hi,lo=o.lo,cols=[];for(let e=hi;e>=lo;e--){cols.push(e);if(e===0&&lo<0)cols.push('pt')}
+  const lab=rows.some(r=>r.lab);
+  let h='<table class="pvc"><tr>'+(lab?'<th style="border:0"></th>':'')+cols.map(e=>e==='pt'?'<th class="pt"></th>':`<th>${PLACE[e]}</th>`).join('')+'</tr>';
+  rows.forEach(r=>{const dp=r.dp??dpOf(r.t),te=topE(r.t);
+    h+='<tr>'+(lab?`<td class="lab">${r.lab||''}</td>`:'')+cols.map(e=>{
+      if(e==='pt')return `<td class="pt">${dp>0||o.ghost?'.':''}</td>`;
+      const show=e<=te&&(e>=0||-e<=dp),gh=!show&&o.ghost&&e<=te&&e<0;
+      const c=(r.hl||o.hl||{})[e]||'';
+      return `<td class="${c}${gh?' ghost':''}">${show||gh?digitAt(r.t,e):''}</td>`}).join('')+'</tr>'});
+  if(o.hop){const {from,to}=o.hop,lft=to>from;h+='<tr class="hop">'+(lab?'<td class="lab"></td>':'')+cols.map(e=>{if(e==='pt')return '<td class="pt"></td>';
+      const inR=lft?(e>from&&e<=to):(e<from&&e>=to);return `<td>${inR?(lft?'← ×10':'÷10 →'):''}</td>`}).join('')+'</tr>'}
+  return h+'</table>'}
+function aligned(list,o={}){ // vertical list lined up on the decimal point, ghost zeros
+  const W=Math.max(...list.map(x=>fmt(x.t,null,true).split('.')[0].length)),D=o.dp??3;
+  let h=`<div class="al" style="grid-template-columns:auto repeat(${W+1+D},auto)">`;
+  list.forEach((x,i)=>{const s=fmt(x.t,x.dp??dpOf(x.t),true),[w,f='']=s.split('.');const ul=x.ul?' ul':'';
+    h+=`<span class="op${ul}">${x.op||''}</span>`;
+    for(let k=0;k<W;k++){const ch=w.padStart(W,' ')[k];h+=`<span class="${ul}${x.pick?' pick':''}">${ch===' '?'':ch}</span>`}
+    h+=`<span class="${ul}${x.pick?' pick':''}">${D?'.':''}</span>`;
+    for(let k=0;k<D;k++){const real=k<f.length;h+=`<span class="${ul}${x.pick?' pick':''}${real?'':' ghost'}">${real?f[k]:(o.zeros?'0':'')}</span>`}});
+  return h+'</div>'}
+function longDiv(n,d){ // standard algorithm grid + step list
+  const ds=String(n).split('').map(Number),N=ds.length,cols=N+1,cells=[],put=(r,c,v,cl='')=>{(cells[r]=cells[r]||[])[c]={v,cl}};
+  put(1,0,d);ds.forEach((x,i)=>put(1,i+1,x,'br'+(i===0?' bl':'')));
+  let cur=0,row=2,started=false,steps=[];
+  ds.forEach((x,i)=>{cur=cur*10+x;if(!started&&cur<d&&i<N-1)return;started=true;
+    const q=Math.floor(cur/d),p=q*d,r=cur-p;put(0,i+1,q,'qd');
+    String(p).split('').reverse().forEach((c,k)=>put(row,i+1-k,c,'ul'));put(row,i-String(p).length+1,'−');
+    const nx=i<N-1?r*10+ds[i+1]:r;row++;
+    if(i<N-1){const s=String(nx);s.split('').reverse().forEach((c,k)=>put(row,i+2-k,c,k===0?'bd':''))}else put(row,i+1,r);
+    steps.push(`<b>Divide</b> ${cur} ÷ ${d} → ${q}. <b>Multiply</b> ${q} × ${d} = ${p}. <b>Subtract</b> ${cur} − ${p} = ${r}. <b>Compare</b> ${r} &lt; ${d} ✓`+(i<N-1?` <b>Bring down</b> the ${ds[i+1]}. <b>Repeat.</b>`:''));
+    cur=r});
+  let h=`<div class="ld" style="grid-template-columns:repeat(${cols},auto)">`;
+  for(let r=0;r<cells.length;r++)for(let c=0;c<cols;c++){const x=(cells[r]||[])[c];h+=`<span class="${x?x.cl:''}">${x?x.v:''}</span>`}
+  return {grid:h+'</div>',steps}}
+function numberLine(lo,hi,v,lab){ // lo,hi,v in thousandths
+  const W=600,x=t=>40+(t-lo)/(hi-lo)*(W-80),mid=(lo+hi)/2;
+  return `<div class="nl"><svg viewBox="0 0 ${W} 110" role="img" aria-label="Number line from ${lab(lo)} to ${lab(hi)}">
+   <line x1="20" y1="60" x2="${W-20}" y2="60" stroke="#aab7e6" stroke-width="4"/>
+   ${[lo,mid,hi].map((t,i)=>`<line x1="${x(t)}" y1="${i===1?48:42}" x2="${x(t)}" y2="${i===1?72:78}" stroke="${i===1?'#6f7fb8':'#aab7e6'}" stroke-width="4"/>
+   <text x="${x(t)}" y="${i===1?98:104}" fill="${i===1?'#8b9ad0':'#f3f6ff'}" font-family="Baloo 2" font-weight="800" font-size="${i===1?17:24}" text-anchor="middle">${i===1?fmt(t):lab(t)}</text>`).join('')}
+   <circle cx="${x(v)}" cy="60" r="10" fill="#ffd23f"/><text x="${x(v)}" y="30" fill="#ffd23f" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">${fmt(v)}</text></svg></div>`}
+const ONES=['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+function w3(n){let s=[];if(n>=100){s.push(ONES[Math.floor(n/100)]+' hundred');n%=100}if(n>=20){s.push(TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:''))}else if(n>0)s.push(ONES[n]);return s.join(' ')}
+function words(n){if(n===0)return 'zero';const th=Math.floor(n/1000),r=n%1000;return [th?w3(th)+' thousand':'',r?w3(r):''].filter(Boolean).join(' ')}
+function wordForm(t){const w=Math.floor(t/1000),dp=dpOf(t);let s=w?words(w):'';if(dp){const f=Math.round((t%1000)/P10(3-dp)),u=['','tenth','hundredth','thousandth'][dp]+(f===1?'':'s');s+=(s?' and ':'')+words(f)+' '+u}return s||'zero'}
+// ---------- question makers (each returns one question)
+const SK={pv:'Place value moves',forms:'Number forms',cmp:'Compare',rnd:'Rounding',p10:'Powers of 10',est:'Estimate'};
+const TIMES=k=>k>0?(k===1?'10 times':'100 times'):(k===-1?fr(1,10)+' of':fr(1,100)+' of');
+const TIMESsay=k=>k>0?(k===1?'10 times':'100 times'):(k===-1?'one tenth of':'one hundredth of');
+function relChoices(){return [1,2,-1,-2].map(k=>({h:TIMES(k),v:String(k)}))}
+const MK={
+ pv(){const kind=pick(['two','two','point','value']);
+  if(kind==='two'){const d=ri(1,9),hi=ri(2,4),lo=pick([-2,-1,0,0]);let e1,e2;
+    do{e1=ri(lo,hi);e2=e1+pick([1,2,-1,-2])}while(e2<lo||e2>hi);
+    let t=0;for(let e=hi;e>=lo;e--){let x=e===e1||e===e2?d:ri(e===hi?1:0,9);if(x===d&&e!==e1&&e!==e2)x=(d%9)+1===d?0:(d%9)+1;if(e===hi&&x===0)x=1;t+=x*P10(e+3)}
+    const k=e1-e2,s=fmt(t,lo<0?-lo:0);
+    let big='',e=hi;for(const ch of s){if(/\d/.test(ch)){big+=e===e1?`<span class="y">${ch}</span>`:e===e2?`<span class="b">${ch}</span>`:ch;e--}else big+=ch}
+    return {sk:'pv',std:'MA.5.NSO.1.1',prompt:`The value of the <span class="y">yellow ${d}</span> is ___ the value of the <span class="b">blue ${d}</span>.`,
+      pic:`<div class="big">${big}</div>`,kind:'mc',choices:relChoices(),ans:String(k),
+      intro:`<p>Count the hops from the <span class="b">blue ${d}</span> to the <span class="y">yellow ${d}</span>. Each hop <b>left</b> is × 10. Each hop <b>right</b> is ÷ 10.</p>`,
+      miss:`<p>The <span class="y">yellow ${d}</span> is ${Math.abs(k)} place${Math.abs(k)>1?'s':''} to the <b>${k>0?'left':'right'}</b> of the blue one. ${k>0?'Left means bigger.':'Right means smaller.'}</p>`,
+      work:`<h4>Put both digits in a place value chart</h4>${chart([{t,dp:lo<0?-lo:0,hl:{[e1]:'y',[e2]:'b'}}],{hi,lo,hop:{from:e2,to:e1}})}
+       <ol><li>The <span class="b">blue ${d}</span> is in the <b>${PLACE[e2]}</b>. The <span class="y">yellow ${d}</span> is in the <b>${PLACE[e1]}</b>.</li>
+       <li>From blue to yellow is ${Math.abs(k)} hop${Math.abs(k)>1?'s':''} to the ${k>0?'left (× 10 each)':'right (÷ 10 each)'}.</li>
+       <li>So the yellow ${d} is <b>${TIMES(k)}</b> the blue ${d}.</li></ol>`,say:TIMESsay(k)}}
+  if(kind==='point'){const dp=ri(1,3);let t=ri(1000,99999)*P10(3-dp);while(dpOf(t)<dp)t+=P10(3-dp);
+    const k=pick([1,2,-1,-2]),right=k>0,n=Math.abs(k);let nt=right?t*P10(n):t/P10(n);
+    const ok=Number.isInteger(nt)&&nt<1e9;if(!ok)return MK.pv();
+    return {sk:'pv',std:'MA.5.NSO.1.1',prompt:`Move the decimal point in <span class="y">${fmt(t)}</span> ${n} place${n>1?'s':''} to the <b>${right?'right':'left'}</b>. The new number is ___ the old number.`,
+      pic:`<div class="big">${fmt(t)}</div>`,kind:'mc',choices:relChoices(),ans:String(k),
+      intro:`<p>When the decimal point moves <b>right</b>, every digit slides into a bigger place. When it moves <b>left</b>, every digit slides into a smaller place.</p>`,
+      miss:`<p>Moving the point ${right?'right':'left'} makes the number ${right?'bigger':'smaller'}. ${n} place${n>1?'s':''} means ${right?(n===1?'× 10':'× 100'):(n===1?'÷ 10':'÷ 100')}.</p>`,
+      work:`<h4>Old number and new number</h4>${chart([{t,lab:'old'},{t:nt,lab:'new'}],{hi:Math.max(topE(t),topE(nt)),lo:-Math.max(dpOf(t),dpOf(nt),1)})}
+       <ol><li>The point moved ${n} place${n>1?'s':''} ${right?'right':'left'}, so every digit moved ${n} place${n>1?'s':''} ${right?'left (bigger)':'right (smaller)'}.</li>
+       <li>${fmt(t)} ${right?'×':'÷'} ${n===1?10:100} = ${fmt(nt)}</li><li>The new number is <b>${TIMES(k)}</b> the old number.</li></ol>`,say:TIMESsay(k)}}
+  // value of a digit
+  const lo=-3,hi=ri(1,3);let t=0;const e0=ri(-3,hi),d=ri(2,9);
+  for(let e=hi;e>=lo;e--){let x=e===e0?d:ri(e===hi?1:0,9);if(x===d&&e!==e0)x=d===9?1:d+1;t+=x*P10(e+3)}
+  const s=fmt(t,3);let big='',e=hi;for(const ch of s){if(/\d/.test(ch)){big+=e===e0?`<span class="y">${ch}</span>`:ch;e--}else big+=ch}
+  let opts=[e0];[e0+1,e0-1,e0+2,e0-2,e0+3,e0-3].forEach(x=>{if(opts.length<4&&x>=-3&&x<=3)opts.push(x)});
+  const val=e=>d*P10(e+3);
+  return {sk:'pv',std:'MA.5.NSO.1.2',prompt:`What is the value of the <span class="y">${d}</span>?`,pic:`<div class="big">${big}</div>`,kind:'mc',
+    choices:shuffle(opts.map(x=>({h:`${fmt(val(x))}<small>${d} ${PLACE[x]==='ones'?'ones':PLACE[x]}</small>`,v:String(x)}))),ans:String(e0),
+    intro:`<p>Start at the decimal point. Right of it: tenths, hundredths, thousandths. Left of it: ones, tens, hundreds.</p>`,
+    miss:`<p>Find the decimal point first, then name each place until you reach the <span class="y">${d}</span>.</p>`,
+    work:`<h4>Place value chart</h4>${chart([{t,dp:3,hl:{[e0]:'y'}}],{hi,lo})}<ol><li>The ${d} is in the <b>${PLACE[e0]}</b> place.</li><li>Its value is ${d} ${PLACE[e0]} = <b>${fmt(val(e0))}</b>.</li></ol>`}},
+ forms(){const kind=pick(['unit','exp','word']);
+  if(kind==='unit'){const eb=pick([-2,-1,1,2]),cb=ri(11,29),used=new Set([eb,eb+1]),parts=[[eb,cb]];
+    const pool=shuffle([3,2,1,0,-1,-2].filter(e=>!used.has(e))).slice(0,ri(2,3));pool.forEach(e=>parts.push([e,ri(1,9)]));
+    parts.sort((a,b)=>b[0]-a[0]);const t=parts.reduce((s,[e,c])=>s+c*P10(e+3),0);
+    const txt=parts.map(([e,c])=>`${c} ${c===1?PSING[e]:PLACE[e]}`).join(' + ');
+    return {sk:'forms',std:'MA.5.NSO.1.3',prompt:'Write this number in standard form.',pic:`<div class="expr">${txt.replace(`${cb} ${PLACE[eb]}`,`<span class="y">${cb} ${PLACE[eb]}</span>`)}</div>`,kind:'type',ans:t,
+      intro:`<p>Watch the <span class="y">${cb} ${PLACE[eb]}</span>. That is more than 9, so it fills two places. Regroup it first.</p>`,
+      miss:`<p>${cb} ${PLACE[eb]} = ${Math.floor(cb/10)} ${PSING[eb+1]} + ${cb%10} ${PLACE[eb]}. Put each digit in its own place.</p>`,
+      work:`<h4>Regroup, then use the chart</h4><div class="rule">${cb} ${PLACE[eb]} = ${Math.floor(cb/10)} ${PSING[eb+1]} + ${cb%10} ${PLACE[eb]}</div>
+       ${chart([{t,dp:Math.max(0,-Math.min(...parts.map(p=>p[0])))}],{hi:Math.max(1,topE(t)),lo:Math.min(0,...parts.map(p=>p[0])),ghost:true})}
+       <ol><li>Write each amount in its place. Empty places get a 0.</li><li>Standard form: <b>${fmt(t)}</b></li></ol>`}}
+  if(kind==='exp'){const hi=ri(2,4),lo=pick([-2,-3]);let parts=[];for(let e=hi;e>=lo;e--)if(e===hi||e===lo||Math.random()<.6)parts.push([e,ri(1,9)]);
+    if(parts.length>hi-lo)parts.splice(1,1);
+    const t=parts.reduce((s,[e,c])=>s+c*P10(e+3),0);
+    const txt=parts.map(([e,c])=>`${c} × ${e>=0?PVAL[e]:fr(1,commas(P10(-e)))}`).join(' + ');
+    return {sk:'forms',std:'MA.5.NSO.1.2',prompt:'Write this expanded form in standard form.',pic:`<div class="expr">${txt}</div>`,kind:'type',ans:t,
+      intro:`<p>Each part tells one digit and its place. If a place is missing, it gets a <b>0</b> to hold the place.</p>`,
+      miss:`<p>Check for missing places. ${fr(1,10)} is tenths, ${fr(1,100)} is hundredths, ${fr(1,1000)} is thousandths.</p>`,
+      work:`<h4>Fill the chart, zeros hold empty places</h4>${chart([{t,dp:-lo}],{hi,lo,ghost:true})}<ol><li>Gray digits are zeros that hold an empty place.</li><li>Standard form: <b>${fmt(t)}</b></li></ol>`}}
+  const w=ri(100,999),nz=String(ri(11,99)).replace('0','5'),fs=[nz[0]+'0'+nz[1],'0'+nz,nz+'0'];
+  const cand=fs.map(f=>w*1000+ +f);const wb=w%100===0?w+11:Math.floor(w/100)*1000+w%100;
+  const ansT=pick(cand),all=shuffle([...cand,wb*1000+(ansT%1000)]);
+  return {sk:'forms',std:'MA.5.NSO.1.2',prompt:'Which number matches the word form?',pic:`<div class="expr">${wordForm(ansT)}</div>`,kind:'mc',
+    choices:all.map(t=>({h:fmt(t,3),v:String(t)})),ans:String(ansT),
+    intro:`<p>The word <b>and</b> is the decimal point. The last word (tenths, hundredths or thousandths) tells where the last digit goes.</p>`,
+    miss:`<p>Read the ending again: <b>${wordForm(ansT).split(' ').pop()}</b>. The last digit must land in that place.</p>`,
+    work:`<h4>Split at “and”</h4><ol><li>Before “and”: ${words(Math.floor(ansT/1000))} → <b>${commas(Math.floor(ansT/1000))}</b></li><li>After “and”: ${wordForm(ansT%1000)} → the last digit sits in the ${['','tenths','hundredths','thousandths'][dpOf(ansT)]} place.</li></ol>${chart([{t:ansT,dp:3}],{hi:2,lo:-3,ghost:true})}<p>Answer: <b>${fmt(ansT,3)}</b></p>`}},
+ cmp(){if(Math.random()<.55){const w=ri(0,9),most=Math.random()<.5;let vals=new Set();
+    while(vals.size<5){const k=pick([1,2,2,3]);const v=k===1?ri(1,9)*100:k===2?ri(11,99)*10:ri(101,999);if(v%10||k<3)vals.add(v)}
+    const list=[...vals].map(v=>{const t=w*1000+v;let dp=dpOf(t);if(dp<3&&Math.random()<.35)dp=3;return {t,dp}});
+    const target=list.reduce((a,b)=>most?(b.t>a.t?b:a):(b.t<a.t?b:a));
+    return {sk:'cmp',std:'MA.5.NSO.1.4',prompt:`Tap the <b>${most?'greatest':'least'}</b> number.`,pic:'',kind:'mc',cls:'cards',
+      choices:list.map(x=>({h:fmt(x.t,x.dp),v:String(x.t)})),ans:String(target.t),
+      intro:`<p>More digits does <b>not</b> mean bigger! Line the numbers up on the decimal point and compare tenths first.</p>`,
+      miss:`<p>Add zeros so every number has 3 decimal places. Then compare them like whole numbers.</p>`,
+      work:`<h4>Line up the decimal points, fill with zeros</h4>${aligned(list.map(x=>({t:x.t,dp:x.dp,pick:x.t===target.t})),{zeros:true})}
+       <ol><li>Compare the tenths first. If they tie, compare hundredths, then thousandths.</li><li>The ${most?'greatest':'least'} is <b>${fmt(target.t,target.dp)}</b>.</li></ol>`}}
+  const w=ri(0,20);let a=w*1000+ri(1,99)*10,b;const r=Math.random();
+  if(r<.25){b=a;}else if(r<.6){b=w*1000+Math.round(a%1000/100)*100+(Math.random()<.5?100:0);if(b===a)b+=100}else{b=a+pick([-1,1])*ri(1,9)*10}
+  if(b<w*1000)b=a+50;const A={t:a,dp:dpOf(a)||1},B={t:b,dp:r<.25?3:(dpOf(b)||1)};const ans=a>b?'>':a<b?'<':'=';
+  return {sk:'cmp',std:'MA.5.NSO.1.4',prompt:'Choose >, < or = .',pic:`<div class="big">${fmt(A.t,A.dp)} <span class="y">?</span> ${fmt(B.t,B.dp)}</div>`,kind:'mc',cls:'sym',
+    choices:['>','<','='].map(s=>({h:s,v:s})),ans,
+    intro:`<p>Stack the numbers so the decimal points line up. Fill empty places with zeros.</p>`,
+    miss:`<p>Zeros at the end don't change the value: 0.5 = 0.50 = 0.500. Compare place by place from the left.</p>`,
+    work:`<h4>Stack and compare</h4>${aligned([{t:A.t,dp:A.dp},{t:B.t,dp:B.dp}],{zeros:true})}<p>${fmt(A.t,A.dp)} <b>${ans}</b> ${fmt(B.t,B.dp)}</p>`,say:{'>':'greater than','<':'less than','=':'equal to'}[ans]}},
+ rnd(){const to=pick([-1,-1,-2,0,0]),step=P10(to+3),dp=to<0?-to:0;
+  let t;const trap=Math.random()<.4;
+  do{t=ri(1,99)*1000+ri(0,999);if(trap){const nd=to-1;const cur=digitAt(t,nd);t+=(4-cur)*P10(nd+3);if(nd-1>=-3){t+=(ri(5,9)-digitAt(t,nd-1))*P10(nd+2)}}}while(t%step===0);
+  const lo=Math.floor(t/step)*step,hi=lo+step,next=digitAt(t,to-1),ans=next>=5?hi:lo,lab=x=>fmt(x,dp);
+  const placeName={'-1':'tenth','-2':'hundredth',0:'whole number'}[to];
+  return {sk:'rnd',std:'MA.5.NSO.1.5',prompt:`Round <span class="y">${fmt(t)}</span> to the nearest <b>${placeName}</b>.`,pic:numberLine(lo,hi,t,lab),kind:'mc',cls:'cards',
+    choices:[lo,hi].map(x=>({h:lab(x),v:String(x)})),ans:String(ans),
+    intro:`<p>Find the ${to===0?'ones':PLACE[to]} digit. Look at only <b>one</b> digit to its right: 5 or more rounds up, 4 or less stays.</p>`,
+    miss:`<p>The digit right after the ${to===0?'ones':PLACE[to]} place is <b>${next}</b>. ${next>=5?'5 or more, so round up.':'4 or less, so it stays.'}${trap?' Don’t look at the digits after that one!':''}</p>`,
+    work:`<h4>Look one place to the right</h4>${chart([{t,dp:dpOf(t),hl:{[to]:'y',[to-1]:'b'}}],{hi:topE(t),lo:Math.min(-1,-dpOf(t))})}
+     <ol><li>Rounding place: the <span class="y">${to===0?'ones':PLACE[to]}</span>. Next digit: <span class="b">${next}</span>.</li><li>${next>=5?`${next} ≥ 5, so round <b>up</b> to ${lab(hi)}.`:`${next} ≤ 4, so it <b>stays</b> at ${lab(lo)}.`}</li><li>The number line agrees: ${fmt(t)} is ${next>=5?'past':'before'} the halfway mark ${fmt((lo+hi)/2)}.</li></ol>`}},
+ p10(){const ops=[['×',10,1],['×',100,2],['×',0.1,-1],['×',0.01,-2],['÷',10,-1],['÷',100,-2],['÷',0.1,1],['÷',0.01,2]];
+  const story=Math.random()<.3;let t,op,lab,txt;
+  if(story){const S=[()=>{const c=ri(3,40)*100;return {t:c*1000,op:ops[3],txt:`A ball was thrown ${commas(c)} cm. 1 cm = 0.01 m. How many meters is that?`}},
+    ()=>{const c=ri(11,95);return {t:c*10,op:ops[1],txt:`One sticker costs $${fmt(c*10,2)}. How much do 100 stickers cost?`}},
+    ()=>{const c=ri(21,99);return {t:c*100,op:ops[4],txt:`Mia cuts a ${fmt(c*100)} m ribbon into 10 equal pieces. How long is each piece?`}},
+    ()=>{const c=ri(2,15);return {t:c*1000,op:ops[6],txt:`How many 0.1-liter cups can be filled from ${c} liters?`}}];
+    ({t,op,txt}=pick(S)())}
+  else{op=pick(ops);const dp=ri(0,2);t=ri(2,999)*P10(3-dp);if(t%10000===0)t+=P10(3-dp)*3}
+  const k=op[2];let res=k>0?t*P10(k):t/P10(-k);if(!Number.isInteger(res))return MK.p10();
+  const cands=[res,k>0?t/P10(k):t*P10(-k),res*10,res/10].filter(x=>Number.isInteger(x)&&x>0);
+  const uniq=[...new Set(cands)].filter(x=>x!==t||x===res);for(const x of [res*100,res/100,res*1000]){if(uniq.length<4&&Number.isInteger(x)&&x>0&&x!==t&&!uniq.includes(x))uniq.push(x)}
+  const sym=op[0],by=String(op[1]),bigger=k>0,n=Math.abs(k);
+  return {sk:'p10',std:'MA.5.NSO.2.5',prompt:story?txt:`${fmt(t)} ${sym} ${by} = ?`,pic:story?`<div class="expr">${fmt(t)} ${sym} ${by}</div>`:'',kind:'mc',cls:'cards',
+    choices:shuffle(uniq.slice(0,4)).map(x=>({h:fmt(x),v:String(x)})),ans:String(res),
+    intro:`<p>First ask: will the answer be <b>bigger or smaller</b>? ${sym} ${by} makes a number ${bigger?'bigger':'smaller'}.</p>`,
+    miss:`<p>${sym} ${by} → ${bigger?'bigger':'smaller'}, ${n} place${n>1?'s':''}. Every digit moves ${n} place${n>1?'s':''} to the ${bigger?'left':'right'}.</p>`,
+    work:`<h4>Bigger or smaller? How many places?</h4>
+     <div class="rule">× 10, × 100, ÷ 0.1, ÷ 0.01 → <b>bigger</b> &nbsp; · &nbsp; × 0.1, × 0.01, ÷ 10, ÷ 100 → <b>smaller</b></div>
+     ${chart([{t,lab:'start'},{t:res,lab:'answer'}],{hi:Math.max(topE(t),topE(res)),lo:-Math.max(dpOf(t),dpOf(res),1)})}
+     <ol><li>${sym} ${by} makes it <b>${bigger?'bigger':'smaller'}</b>${by.includes('.')?` (${sym} ${by} is the same as ${sym==='×'?'÷':'×'} ${by==='0.1'?10:100})`:''}.</li>
+     <li>${by.includes('.')?`${by} has ${n} decimal place${n>1?'s':''}`:`${by} has ${n} zero${n>1?'s':''}`}, so the digits move <b>${n} place${n>1?'s':''}</b>.</li>
+     <li>${fmt(t)} ${sym} ${by} = <b>${fmt(res)}</b></li></ol>`}},
+ est(){const kind=pick(['add','mul','div','ml','ml']);
+  const mag=(e,unit='')=>{let c=[e,e*10,e/10,e*100].map(x=>Math.round(x*1000)/1000);return shuffle(c.map(x=>({h:unit+(Number.isInteger(x)?commas(x):String(x)),v:String(x)})))};
+  if(kind==='add'){const sub=Math.random()<.5,a=ri(110,990)*(Math.random()<.5?10:1),b=ri(50,Math.max(60,Math.floor(a/(Math.random()<.5?10:1))-20))*(Math.random()<.5?10:1);
+    const A=a*(a<1000?100:10),B=Math.min(b*10,A-1000);const ra=Math.round(A/1000),rb=Math.round(B/1000),e=sub?ra-rb:ra+rb;if(e<=0||rb<=0)return MK.est();
+    return {sk:'est',std:'MA.5.NSO.2.3',prompt:`Which is the best estimate?`,pic:`<div class="big" style="font-size:clamp(36px,7vw,60px)">${fmt(A)} ${sub?'−':'+'} ${fmt(B)}</div>`,kind:'mc',cls:'cards',choices:mag(e),ans:String(e),
+      intro:`<p>Round each number to the nearest <b>whole number</b>, then ${sub?'subtract':'add'} in your head.</p>`,
+      miss:`<p>${fmt(A)} is about ${ra}. ${fmt(B)} is about ${rb}. Now ${sub?'subtract':'add'}.</p>`,
+      work:`<h4>Round, then ${sub?'subtract':'add'}</h4><div class="wrow"><div><p>${fmt(A)} → <b>${ra}</b><br>${fmt(B)} → <b>${rb}</b></p></div>${aligned([{t:ra*1000},{t:rb*1000,op:sub?'−':'+',ul:true},{t:e*1000}],{dp:0})}</div><p>Best estimate: <b>${e}</b></p>`}}
+  if(kind==='mul'){const a=ri(15,94),b=ri(2,9);const A=a*100,B=b*1000+ri(1,4)*100*(Math.random()<.5?1:0);const ra=Math.round(A/1000),rb=Math.round(B/1000),e=ra*rb;
+    return {sk:'est',std:'MA.5.NSO.2.3',prompt:'Which is the best estimate?',pic:`<div class="big" style="font-size:clamp(36px,7vw,60px)">${fmt(A)} × ${fmt(B)}</div>`,kind:'mc',cls:'cards',choices:mag(e),ans:String(e),
+      intro:`<p>Round each factor to a whole number. Then multiply. Is the answer in the ones, tens or hundreds?</p>`,
+      miss:`<p>${fmt(A)} is about ${ra} and ${fmt(B)} is about ${rb}. ${ra} × ${rb} = ?</p>`,
+      work:`<h4>Round, then multiply</h4><div class="wrow"><p>${fmt(A)} → <b>${ra}</b><br>${fmt(B)} → <b>${rb}</b></p>${aligned([{t:ra*1000},{t:rb*1000,op:'×',ul:true},{t:e*1000}],{dp:0})}</div><p>Best estimate: <b>${e}</b></p>`}}
+  if(kind==='div'){const d=ri(3,9),q=ri(2,9)*10,C=d*q,A=C*1000+pick([-1,1])*ri(1,9)*100;
+    const L=longDiv(C,d);
+    return {sk:'est',std:'MA.5.NSO.2.4',prompt:'Which is the best estimate?',pic:`<div class="big" style="font-size:clamp(36px,7vw,60px)">${fmt(A)} ÷ ${d}</div>`,kind:'mc',cls:'cards',choices:mag(q),ans:String(q),
+      intro:`<p>Change ${fmt(A)} to a nearby number that ${d} divides evenly (a <b>compatible number</b>). Think of the ${d}s facts.</p>`,
+      miss:`<p>${fmt(A)} is close to ${C}. ${C} ÷ ${d} is an easy fact family: ${d} × ${q} = ${C}.</p>`,
+      work:`<h4>Use a compatible number: ${C} ÷ ${d}</h4><div class="wrow">${L.grid}<ol>${L.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div><p>${fmt(A)} ÷ ${d} is about <b>${q}</b>.</p>`}}
+  const pairs=[['×',ri(2,9)*10+0,pick([0.5,0.75,0.8,0.25,0.9])],['×',ri(4,30),pick([1.5,2.5,1.2,1.25])],['÷',ri(4,30),pick([0.5,0.8,0.25,0.4])],['÷',ri(10,60),pick([1.5,2.5,1.2,4.5])]];
+  const [op,n,m]=pick(pairs),more=(op==='×')===(m>1);
+  return {sk:'est',std:'MA.5.NSO.2.4',prompt:`Without solving: is the answer more or less than <span class="y">${n}</span>?`,pic:`<div class="big" style="font-size:clamp(36px,7vw,60px)"><span class="y">${n}</span> ${op} ${m}</div>`,kind:'mc',cls:'cards',
+    choices:[{h:`more than ${n}`,v:'more'},{h:`less than ${n}`,v:'less'},{h:`equal to ${n}`,v:'eq'}],ans:more?'more':'less',
+    intro:`<p>Is ${m} more than 1 or less than 1? That decides it.</p>`,
+    miss:op==='×'?`<p>Multiplying by a number ${m>1?'greater':'less'} than 1 makes it ${m>1?'bigger':'smaller'}.</p>`:`<p>Dividing asks “how many ${m}s fit in ${n}?” ${m<1?'Pieces smaller than 1 → more of them fit.':'Pieces bigger than 1 → fewer fit.'}</p>`,
+    work:`<h4>Compare the number to 1</h4><div class="rule">× more than 1 → bigger · × less than 1 → smaller<br>÷ more than 1 → smaller · ÷ less than 1 → bigger</div>
+     <ol><li>${m} is <b>${m>1?'more':'less'} than 1</b>.</li><li>${op==='×'?`${n} × ${m} means ${m>1?`${n} groups and a bit more`:`only part of ${n}`}.`:`${n} ÷ ${m} means how many ${m}s fit in ${n}. ${m<1?`Each piece is smaller than 1, so more than ${n} pieces fit.`:`Each piece is bigger than 1, so fewer than ${n} fit.`}`}</li>
+     <li>So the answer is <b>${more?'more':'less'} than ${n}</b>.</li></ol>`}}
+};
+const MIXW=['pv','pv','pv','p10','p10','est','est','rnd','rnd','forms','forms','cmp','cmp'];
+// ---------- back to your sheet (Learn -> Play -> Practice). Add a mode here when a packet matches it.
+const SHEET={pk:'Decimals & Long Division packet',p10:['Powers of 10 Sets A–H','pages 4–11']};
+const SHEET_ICON='<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22h20M10 29h20M10 36h13" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/></svg>';
+function sheetCard(key,stars){const t=SHEET[key];if(!t)return '';return `<div class="sheet">${SHEET_ICON}<div><b>${stars>=2?'Back to your sheet':'One more round, then your sheet'}: ${t[0]}, ${t[1]}</b><small>${SHEET.pk}. Show your thinking on paper.</small></div></div>`}
+// ---------- state
+const S={mode:'mix',coach:true,qs:[],i:0,score:0,streak:0,tries:0,done:false,shown:false,steps:false,res:[],wrong:new Set()};
+try{const b=+localStorage.getItem('vv-best');S.best=b||0}catch(e){S.best=0}
+function newRound(){S.qs=[];let last='';for(let k=0;k<10;k++){let m=S.mode==='mix'?pick(MIXW):S.mode;if(S.mode==='mix'&&m===last)m=pick(MIXW);last=m;S.qs.push(MK[m]())}
+  S.i=0;S.res=[];S.over=false;startQ();}
+function startQ(){S.tries=0;S.done=false;S.shown=false;S.steps=false;S.wrong=new Set();S.fb='';render()}
+// ---------- coach (same as Data Drop)
+let lastCoach='',voiceOn=false;const av=$('av'),sayBtn=$('say');
+function speakable(t){return t.replace(/−/g,' minus ').replace(/×/g,' times ').replace(/÷/g,' divided by ').replace(/→/g,', ').replace(/✓/g,'').replace(/≥/g,' is at least ').replace(/≤/g,' is at most ')}
+function speak(text){try{const ss=window.speechSynthesis;if(!ss)return;ss.cancel();const u=new SpeechSynthesisUtterance(speakable(text));u.rate=.95;
+  const v=ss.getVoices().find(v=>/en-US/i.test(v.lang)&&/male|david|guy|daniel|aaron/i.test(v.name))||ss.getVoices().find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;
+  u.onstart=()=>av.classList.add('talk');u.onend=u.onerror=()=>av.classList.remove('talk');ss.speak(u)}catch(e){}}
+function setCoach(html,mood){const box=$('coach');
+  if(html!==lastCoach){lastCoach=html;box.innerHTML=html;box.style.animation='none';void box.offsetWidth;box.style.animation='';
+    av.classList.remove('yay','oops','talk');void av.offsetWidth;
+    if(mood)av.classList.add(mood);else{av.classList.add('talk');clearTimeout(setCoach.t);setCoach.t=setTimeout(()=>{if(!(window.speechSynthesis&&speechSynthesis.speaking))av.classList.remove('talk')},1400)}
+    if(voiceOn)speak(box.textContent)}}
+sayBtn.addEventListener('click',()=>{voiceOn=!voiceOn;sayBtn.setAttribute('aria-pressed',voiceOn);sayBtn.textContent=voiceOn?'Listening':'Listen';
+  if(voiceOn)speak($('coach').textContent);else{try{speechSynthesis.cancel()}catch(e){}av.classList.remove('talk')}});
+// ---------- render
+const lockSvg=(st)=>`<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M9 18 V12 a8 8 0 0 1 16 0 ${st&&st!=='x'?'V8':'V18'}" fill="none" stroke="${st==='g'?'#3ee08f':st==='y'?'#ffd23f':'#3a4f9e'}" stroke-width="4" ${st&&st!=='x'?'transform="translate(0 -3)"':''}/><rect x="4" y="17" width="26" height="21" rx="5" fill="${st==='g'?'#3ee08f':st==='y'?'#ffd23f':st==='x'?'#5a2f45':'#22357a'}"/><circle cx="17" cy="26" r="3" fill="#0f1d3a"/><rect x="15.5" y="27" width="3" height="6" rx="1" fill="#0f1d3a"/></svg>`;
+function renderLocks(){$('locks').innerHTML=Array.from({length:10},(_,k)=>{const r=S.res[k];const st=r==null?'':r.first?'g':r.got?'y':'x';return `<div class="lk${k===S.res.length-1&&S.justLock?' on':''}" title="Lock ${k+1}">${lockSvg(st)}</div>`}).join('');S.justLock=false}
+function render(){
+  $('sc').textContent=S.score;$('sk').textContent=S.streak;$('qn').textContent=Math.min(S.i+1,10)+'/10';
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+  renderLocks();
+  if(S.over)return renderDone();
+  const q=S.qs[S.i],cab=$('cab'),locked=S.done||S.shown;
+  let ans='';
+  if(q.kind==='mc')ans=`<div class="tiles ${q.cls||''}">${q.choices.map(c=>`<button type="button" class="tile${S.wrong.has(c.v)?' wrong':''}${locked&&c.v===q.ans?' right':''}" data-v="${c.v}" ${locked||S.wrong.has(c.v)?'disabled':''}>${c.h}</button>`).join('')}</div>`;
+  else ans=`<form class="row" id="tf"><input class="ans" id="ans" inputmode="decimal" autocomplete="off" aria-label="Your answer" placeholder="?" ${locked?`value="${fmt(q.ans)}" disabled`:''}><button class="btn" ${locked?'disabled':''}>Check</button></form>`;
+  const [fc,ft]=(S.fb||'|').split('|');
+  cab.innerHTML=`<div class="prog"><span>${SK[q.sk]} · ${q.std}</span><span>Best: ${S.best} pts</span></div>
+   <h2>${q.prompt}</h2>${q.pic||''}${ans}<div class="fb ${fc}">${ft}</div>
+   <div class="row">${locked?`<button class="btn" data-a="next">${S.i>=9?'Open the vault':'Next lock →'}</button>${S.done&&!S.steps&&!S.shown?'<button class="btn ghost" data-a="steps">See the steps</button>':''}`:(S.tries>0?'<button class="btn ghost" data-a="show">Show me how</button>':'')}</div>
+   ${(S.shown||S.steps)?`<div class="work">${q.work}</div>`:''}`;
+  if(!locked&&q.kind==='type'){const inp=$('ans');setTimeout(()=>inp&&inp.focus({preventScroll:true}),30)}
+  if(S.done)setCoach(`<p><b>${pick(['Nice!','You got it!','Lock opened!','Sharp thinking!'])}</b> ${S.tries?'You fixed it. That is how we learn.':''}</p>`,'yay');
+  else if(S.shown)setCoach(`<p>Let's walk through it together. Read each step, then try the next lock.</p>`,'');
+  else if(S.tries>0)setCoach(q.miss,'oops');
+  else setCoach(S.coach?q.intro:`<p>Lock ${S.i+1} of 10. You've got this.</p>`,'');
+}
+function renderDone(){
+  const first=S.res.filter(r=>r.first).length,got=S.res.filter(r=>r.got).length,stars=first>=9?3:first>=6?2:1;
+  if(S.score>S.best){S.best=S.score;try{localStorage.setItem('vv-best',S.best)}catch(e){}}
+  const by={};S.res.forEach(r=>{(by[r.sk]=by[r.sk]||{n:0,f:0}).n++;if(r.first)by[r.sk].f++});
+  const weak=Object.entries(by).filter(([k,v])=>v.f<v.n).sort((a,b)=>(a[1].f/a[1].n)-(b[1].f/b[1].n))[0];
+  $('cab').innerHTML=`<div class="done"><svg class="door" viewBox="0 0 160 140" aria-hidden="true"><rect x="10" y="8" width="140" height="124" rx="14" fill="#0c1830" stroke="#2d4596" stroke-width="4"/>
+   <rect x="34" y="30" width="92" height="80" rx="6" fill="#ffd23f" opacity=".9"/><text x="80" y="80" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="26" text-anchor="middle">${S.score}</text>
+   <g class="dr"><rect x="40" y="18" width="104" height="104" rx="10" fill="#4a5f9e" stroke="#8fa2dc" stroke-width="3"/><circle cx="92" cy="70" r="22" fill="none" stroke="#f3f6ff" stroke-width="5"/>${[0,60,120].map(a=>`<path d="M92 70 l${Math.cos(a*Math.PI/180)*22} ${Math.sin(a*Math.PI/180)*22} M92 70 l${-Math.cos(a*Math.PI/180)*22} ${-Math.sin(a*Math.PI/180)*22}" stroke="#f3f6ff" stroke-width="4"/>`).join('')}</g></svg>
+   <h2>The vault is open!</h2><div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
+   <div class="sum"><div><b>${S.score}</b><small>points</small></div><div><b>${first}/10</b><small>right on first try</small></div><div><b>${got}/10</b><small>locks opened</small></div>${Object.entries(by).map(([k,v])=>`<div><b>${v.f}/${v.n}</b><small>${SK[k]}</small></div>`).join('')}</div>
+   <div class="row" style="justify-content:center"><button class="btn" data-a="again">Play again</button>${weak?`<button class="btn ghost" data-a="weak" data-m="${weak[0]}">Practice ${SK[weak[0]]}</button>`:''}</div>${sheetCard(S.mode,stars)}</div>`;
+  setCoach(stars===3?'<p><b>Vault master!</b> Try a new skill or beat your best score.</p>':weak?`<p>Good work. Let's practice <b>${SK[weak[0]]}</b> next so those locks open on the first try.</p>`:'<p>Every lock opened. Play again to beat your score!</p>','yay');
+}
+// ---------- answering
+function answer(v,el){const q=S.qs[S.i];if(S.done||S.shown)return;
+  const ok=q.kind==='type'?(parseT(v)===q.ans):(v===q.ans);
+  if(q.kind==='type'&&parseT(v)===null){S.fb='bad|Type a number, like 4,036.25';return render()}
+  if(ok){const pts=S.tries===0?10+Math.min(S.streak,5)*2:5;S.score+=pts;S.streak=S.tries===0?S.streak+1:0;S.done=true;
+    S.res.push({sk:q.sk,first:S.tries===0,got:true});S.justLock=true;S.fb=`good|+${pts} points${q.say?' · '+q.say:''}`;return render()}
+  S.tries++;S.streak=0;if(q.kind==='mc')S.wrong.add(v);S.fb='bad|Not yet. Read the coach, then try again.';
+  if(q.kind==='type'){render();const i=$('ans');if(i){i.value=v;i.classList.add('wrong')}return}
+  render();}
+$('cab').addEventListener('submit',e=>{e.preventDefault();const i=$('ans');if(i)answer(i.value)});
+$('cab').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t&&!t.disabled)return answer(t.dataset.v,t);
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='show'){S.shown=true;S.res.push({sk:S.qs[S.i].sk,first:false,got:false});S.streak=0;S.fb='';return render()}
+  if(a==='steps'){S.steps=true;return render()}
+  if(a==='next'){S.i++;if(S.i>=10){S.over=true;S.i=9;return render()}return startQ()}
+  if(a==='again')return newRound();
+  if(a==='weak'){S.mode=b.dataset.m;return newRound()}});
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.mode=b.dataset.m;newRound()});
+$('coachOn').addEventListener('change',e=>{S.coach=e.target.checked;render()});
+newRound();
+}
+</script>
+</body>
+</html>
