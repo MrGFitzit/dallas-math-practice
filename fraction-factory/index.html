@@ -211,6 +211,183 @@ window.TDCoach=(function(){
 </script>
 <!-- TD-COACH END -->
 
+<!-- TD-TRACK START (arcade play tracker, built by track/build_track.py; do not edit the copy inside a game) -->
+<style>
+.tdt-pill{position:fixed;top:10px;right:10px;z-index:9998;font:800 14px Nunito,system-ui,sans-serif;background:#fff7e0;color:#1b2450;border:2px solid #1b2450;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tdt-pill:focus-visible,.tdt-b:focus-visible,.tdt-in:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.tdt-pill.on{background:#1f9d55;color:#fff;border-color:#14683a}
+.tdt-ov{position:fixed;inset:0;z-index:9999;background:rgba(10,16,40,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+.tdt-box{background:#fff7e0;color:#1b2450;border-radius:20px;max-width:420px;width:100%;padding:20px 22px;font:16px/1.45 Nunito,system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.tdt-box h3{margin:0 0 6px;font:800 22px 'Baloo 2',Nunito,sans-serif}
+.tdt-box p{margin:6px 0}
+.tdt-in{font:800 32px/1 'Baloo 2',monospace;letter-spacing:12px;text-align:center;width:100%;box-sizing:border-box;border:3px solid #1b2450;border-radius:14px;padding:10px;margin:10px 0;background:#fff;color:#1b2450}
+.tdt-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tdt-b{font:800 15px Nunito,sans-serif;border:2px solid #1b2450;background:#1b2450;color:#fff7e0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
+.tdt-b.g{background:#fff;color:#1b2450}
+.tdt-err{color:#b3261e;font-weight:800;min-height:1.4em}
+.tdt-card{margin:14px auto 0;max-width:520px;background:rgba(255,247,224,.96);color:#1b2450;border-radius:16px;padding:12px 16px;font:15px/1.45 Nunito,system-ui,sans-serif;text-align:left}
+.tdt-card b{font-weight:800}
+.tdt-code{font:800 15px/1.3 monospace;word-break:break-all;background:#fff;border:2px dashed #1b2450;border-radius:10px;padding:8px;margin:8px 0;user-select:all}
+</style>
+<script>
+/* TDTrack: shared play tracker for Teacher Dallas Math Arcade games.
+   Students sign in with their 4-digit climber code (same code as My Math Climb).
+   Only a one-way hash of the code is stored or sent; no names anywhere.
+   Game API:
+     TDTrack.init({game:'value-vault'})            once, at load
+     TDTrack.answer({mode, std, item, given, ok, tries, hint})   every check (tries = 1 on first try)
+     const rec = TDTrack.round({mode, stars, total, first, right, hints})   at round end (counts optional)
+     html += TDTrack.card(rec)                      results-card block (saved / send to Mr. Dallas)
+     TDTrack.who()  -> {h, b, pin2} or null
+*/
+(function(){
+  const CFG = {"salt":"climb-2026","users":{"d224bdc70e02693f":0,"019a9e116ff904cf":1,"9db71efac89a48ff":1,"7e50d2e813adfbc1":1,"dbca136b0d505e05":1,"a66b42daf9d9899a":1,"de4beaf9de8c2baa":1,"6dc1afd97ae1ae43":1,"e028318c26239057":1,"00700023a7e2b026":1,"dcf5a97eb5d7ebf9":1,"4cc00e9bb3bd9d82":1,"9a24980232a9f37f":1,"3c575e5bc9f0e037":1,"ace5a8df16b570bb":1,"0ab1b64fd2ce3f1c":1,"56999cc161320ab7":1,"f94ab8e48afaf6f7":1,"78ed3834b3ad443b":1,"f34f3722eac65ddd":1,"2c0c74b8f89cad8b":1,"da4dadfd79eba25d":1,"59be5cb69751b016":2,"2c8f88799f2041ed":1,"1fde458e64fa1649":1,"237246a95c9df2c5":1,"601c9916218d32d0":2,"00e487054b16c5f2":2,"13c0c6a84a89b5bb":2,"85678b6262efd30a":2,"479b6686ecd34a70":2,"a2885a2286da9e74":2,"4eeb2c663a293d84":2,"4e0b22591ad12219":2,"33a16fc273a3a316":2,"b18b2d8b01013012":2,"384862c3b3668e6f":2,"af92b1763c91e8aa":2,"04eaff60ef9c8d74":2,"119514fbe3949521":2,"980edff79ab8b9b2":2,"a76464f1c4d04fa5":2,"241187bcb4675525":2,"86e131aa3d399d2b":2,"bf01cf59d6ead061":2,"779d2f2a0d4db886":2,"dfa12609c12bc21b":2,"6b1d50e7bb240387":2,"8943e18627ce17a5":2,"49e32753fc870c4f":2,"1fc1b4f11d353050":2,"ecf9a4b868a155e8":2,"be3b3581e6351cef":2,"f0b5e988b6832ffc":2,"496ca33aa8cf775d":3,"6d6cae4c3bd910df":3,"90aec23e714368db":3,"6cc495c3546ed466":3,"e4cfd566773f9c87":3,"44841502a91aaa2f":3,"4d9144594fde378c":1,"b8dea44e25cabdb3":3,"c369eae85707abf7":3,"6e296984fa79a0eb":3,"3d48346a726e410d":3,"6853df59fcda023d":3,"47150b909e9e5fef":3,"7d3a14daa9913dfc":3,"a634cf4a672ef24e":3,"93a82cbbe66d81d5":3,"f67fd7a9fa061956":3,"ca5d913c9f02ccec":3,"30bb9f1438b43c13":3,"eb29761d811d0ca9":3,"3ba2fb40b6a89ffe":3,"b4ef76e6db66d748":3,"198740929aa997e8":3,"da6a1aeaa024ac33":3,"7c432837f803eba0":3,"fbe9bae16a7b9e0f":3},"gform":null,"msform":null,"games":{"value-vault":{"id":1,"modes":["mix","pv","forms","cmp","rnd","p10","est"]},"decimal-zap":{"id":2,"modes":["x10","x100","d10","d100","x0.1","x0.01","d0.1","d0.01","mix"]},"data-drop":{"id":3,"modes":["lp","sl","mix","learn"]},"division-dash":{"id":4,"modes":["draw","rem","mix","money"]},"shape-spin":{"id":5,"modes":[]},"quad-squad":{"id":6,"modes":[]},"cubes-quest":{"id":7,"modes":["learn","add","mul","div","frac","fdiv","geo","two","mix"]},"decimal-diner":{"id":8,"modes":[]},"fence-fill":{"id":9,"modes":[]},"fraction-factory":{"id":10,"modes":[]},"measure-machine":{"id":11,"modes":[]},"order-up":{"id":12,"modes":["solve-1","solve-2","solve-3","solve-4","which","who","write-1","write-2","write-3","mix"]},"plot-pilot":{"id":13,"modes":["learn","plot","read","story","patterns","mix"]},"times-tower":{"id":14,"modes":["warm","2x2","3x2","4x2","3x3","zeros","story","spot","mix"]}}};
+  const KEY = 'td-track-v1', DAY0 = Date.UTC(2026,7,1), MAXEV = 3000;
+  let mem = {};
+  const ls = {
+    get(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return mem; } },
+    set(v){ mem = v; try{ localStorage.setItem(KEY, JSON.stringify(v)); }catch(e){} }
+  };
+  let S = ls.get(); S.ev = S.ev || []; S.rounds = S.rounds || []; S.who = S.who || null;
+  const save = () => { if (S.ev.length > MAXEV) S.ev = S.ev.slice(-MAXEV); if (S.rounds.length > 600) S.rounds = S.rounds.slice(-600); ls.set(S); };
+  let GAME = null, GID = 0, R = null;
+
+  /* ---- sha256 (sync, small) ---- */
+  function sha256hex(str){
+    const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    const b = new TextEncoder().encode(str), l = b.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n);
+    m.set(b); m[l] = 0x80; const bits = l * 8; for (let i = 0; i < 4; i++) m[n-1-i] = (bits >>> (8*i)) & 255;
+    let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    const w = new Array(64), r = (x,k) => (x>>>k)|(x<<(32-k));
+    for (let o = 0; o < n; o += 64){
+      for (let i = 0; i < 16; i++) w[i] = (m[o+4*i]<<24)|(m[o+4*i+1]<<16)|(m[o+4*i+2]<<8)|m[o+4*i+3];
+      for (let i = 16; i < 64; i++){ const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3), s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10); w[i]=(w[i-16]+s0+w[i-7]+s1)|0; }
+      let [a,bb,c,d,e,f,g,h] = H;
+      for (let i = 0; i < 64; i++){ const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0, t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&c)^(bb&c)))|0; h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0; }
+      H = [H[0]+a,H[1]+bb,H[2]+c,H[3]+d,H[4]+e,H[5]+f,H[6]+g,H[7]+h].map(x=>x|0);
+    }
+    return H.map(x => (x>>>0).toString(16).padStart(8,'0')).join('');
+  }
+  const hashPin = p => sha256hex(CFG.salt + ':' + p).slice(0,16);
+
+  /* ---- round code: 80 bits -> 16 Crockford base32 chars ---- */
+  const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function fnv(s){ let h = 0x811c9dc5; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); } return h >>> 0; }
+  function encode(rec){
+    const F = [[1,2],[rec.u?parseInt(rec.u.slice(0,5),16):0,20],[rec.g,7],[rec.m,5],[rec.d,10],[rec.min,6],[rec.n,5],[rec.f,5],[rec.r,5],[rec.hi,5],[rec.s,2]];
+    let v = 0n; for (const [x,bits] of F){ const c = BigInt(Math.max(0, Math.min((1<<bits)-1, Math.round(x||0)))); v = (v << BigInt(bits)) | c; }
+    v = (v << 8n) | BigInt(fnv(v.toString(36)) & 255);
+    let s = ''; for (let i = 0; i < 16; i++){ s = B32[Number(v & 31n)] + s; v >>= 5n; }
+    return s;
+  }
+
+  const today = () => Math.floor((Date.now() - DAY0 + new Date().getTimezoneOffset()*-60000) / 864e5);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function modeId(mode){ const L = (GAME && GAME.modes) || []; const i = L.indexOf(String(mode)); return i < 0 ? 31 : i; }
+
+  /* ---- sending ---- */
+  async function flush(){
+    if (!CFG.gform || !navigator.onLine) return;
+    const todo = S.rounds.filter(r => !r.gs);
+    const evs = S.ev.filter(e => !e.gs);
+    if (!todo.length && !evs.length) return;
+    const pay = JSON.stringify({v:1, g:GAME&&GAME.game, r:todo.map(r=>({c:r.c,u:r.u,b:r.b,g:r.gn,m:r.mode,d:r.d,min:r.min,n:r.n,f:r.f,r:r.r,hi:r.hi,s:r.s,t:r.t})), e:evs.map(e=>[e.t,e.u,e.b,e.gn,e.m,e.std,e.it,e.gv,e.ok,e.tr,e.hi,e.ms])});
+    try{
+      const body = new URLSearchParams(); body.set(CFG.gform.field, pay);
+      await fetch(CFG.gform.url, {method:'POST', mode:'no-cors', body});
+      todo.forEach(r => r.gs = 1); evs.forEach(e => e.gs = 1); save(); paintCards();
+    }catch(e){}
+  }
+  window.addEventListener('online', flush);
+
+  /* ---- UI ---- */
+  let pill = null;
+  function paintPill(){
+    if (!pill){ pill = document.createElement('button'); pill.type = 'button'; pill.className = 'tdt-pill'; pill.addEventListener('click', openBox); document.body.appendChild(pill); }
+    if (S.who){ pill.classList.add('on'); pill.textContent = '✓ Saving · code ••' + S.who.pin2; pill.title = 'Your rounds are saved to your climber code. Tap to send or switch.'; }
+    else { pill.classList.remove('on'); pill.textContent = '👤 Save my stars'; pill.title = 'Type your climber code to save your progress'; }
+  }
+  function close(){ const o = document.querySelector('.tdt-ov'); if (o) o.remove(); }
+  function sendCode(){ const L = S.rounds.filter(r => r.u && !r.gs && r.d >= today() - 13); return L.length ? 'TD1.' + L.map(r => r.c).join('.') : ''; }
+  function openBox(){
+    close(); const o = document.createElement('div'); o.className = 'tdt-ov';
+    if (!S.who){
+      o.innerHTML = `<div class="tdt-box" role="dialog" aria-modal="true" aria-label="Sign in"><h3>Save my stars</h3><p>Type your <b>4-digit climber code</b>. It's the same code you use for My Math Climb.</p><input class="tdt-in" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Climber code"><div class="tdt-err" aria-live="polite"></div><div class="tdt-row"><button class="tdt-b" data-x="go">Save my stars</button><button class="tdt-b g" data-x="no">Just play</button></div></div>`;
+    } else {
+      const code = sendCode(), n = code ? code.split('.').length - 1 : 0;
+      o.innerHTML = `<div class="tdt-box" role="dialog" aria-modal="true" aria-label="My saved rounds"><h3>My saved rounds</h3><p>Signed in with code ••${esc(S.who.pin2)}. ${(n=>n+(n===1?" round":" rounds"))(S.rounds.filter(r=>r.u===S.who.h).length)} saved on this device.</p>${CFG.gform ? `<p>${n ? n + ' round' + (n>1?'s':'') + ' waiting to send. They go to Mr. Dallas by themselves when you are online.' : 'Everything has been sent to Mr. Dallas. ✓'}</p>` : ''}${n ? `<p><b>Send to Mr. Dallas:</b> copy this code${CFG.msform ? ' and paste it in the form' : ''}.</p><div class="tdt-code">${esc(code)}</div>` : ''}<div class="tdt-row">${n ? `<button class="tdt-b" data-x="copy">Copy code${CFG.msform ? ' + open form' : ''}</button>` : ''}<button class="tdt-b g" data-x="out">Not me (switch)</button><button class="tdt-b g" data-x="no">Close</button></div><div class="tdt-err" aria-live="polite"></div></div>`;
+    }
+    document.body.appendChild(o);
+    const inp = o.querySelector('.tdt-in'); if (inp){ inp.focus(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') o.querySelector('[data-x=go]').click(); }); }
+    o.addEventListener('click', e => {
+      const x = e.target.closest('[data-x]'); if (e.target === o) return close(); if (!x) return;
+      const k = x.dataset.x, err = o.querySelector('.tdt-err');
+      if (k === 'no') return close();
+      if (k === 'go'){ const p = (inp.value || '').replace(/\D/g,''); if (p.length !== 4){ err.textContent = 'Type all 4 digits.'; return; } if (!signIn(p)){ err.textContent = 'That code is not on the list. Check your code card.'; inp.select(); return; } close(); return; }
+      if (k === 'out'){ S.who = null; save(); paintPill(); paintCards(); close(); return; }
+      if (k === 'copy') copyCode(err);
+    });
+  }
+  function copyCode(errEl){
+    const code = sendCode(); if (!code) return;
+    const done = () => { if (errEl){ errEl.style.color = '#1f9d55'; errEl.textContent = 'Copied! ' + (CFG.msform ? 'Paste it in the form and press Submit.' : 'Show it to Mr. Dallas.'); } if (CFG.msform) window.open(CFG.msform, '_blank', 'noopener'); };
+    try{ navigator.clipboard.writeText(code).then(done, done); }catch(e){ done(); }
+  }
+  function signIn(pin){
+    const h = hashPin(pin);
+    if (!(h in CFG.users)) return false;
+    S.who = {h, b: CFG.users[h], pin2: pin.slice(2)};
+    const d = today();
+    S.rounds.forEach(r => { if (!r.u && r.d === d){ r.u = h; r.b = S.who.b; r.c = encode({u:h, g:r.gn, m:r.m, d:r.d, min:r.min, n:r.n, f:r.f, r:r.r, hi:r.hi, s:r.s}); } });
+    S.ev.forEach(e => { if (!e.u && Math.floor((e.t*1000 - DAY0)/864e5) >= d - 1){ e.u = h; e.b = S.who.b; } });
+    save(); paintPill(); paintCards(); flush(); return true;
+  }
+
+  function cardHTML(rec){
+    if (!rec) return '';
+    if (!S.who) return `<div class="tdt-card" data-tdt-card="${esc(rec.id)}">⭐ <b>Want to save this round?</b> Tap <b>Save my stars</b> and type your climber code. This round will be saved too.<div class="tdt-row"><button class="tdt-b" data-tdt="open">Save my stars</button></div></div>`;
+    const r = S.rounds.find(x => x.id === rec.id) || rec;
+    const sent = CFG.gform && r.gs;
+    return `<div class="tdt-card" data-tdt-card="${esc(rec.id)}">✓ <b>Saved to your climber code ••${esc(S.who.pin2)}.</b> ${sent ? 'Sent to Mr. Dallas.' : CFG.gform ? 'It will send to Mr. Dallas when you are online.' : ''}${!sent ? `<div class="tdt-row"><button class="tdt-b g" data-tdt="open">Send to Mr. Dallas</button></div>` : ''}</div>`;
+  }
+  function paintCards(){ document.querySelectorAll('[data-tdt-card]').forEach(el => { const rec = S.rounds.find(x => x.id === el.dataset.tdtCard); if (rec){ const t = document.createElement('div'); t.innerHTML = cardHTML(rec); el.replaceWith(t.firstElementChild); } }); }
+  document.addEventListener('click', e => { if (e.target.closest('[data-tdt=open]')) openBox(); });
+
+  /* ---- public API ---- */
+  window.TDTrack = {
+    init(o){
+      GAME = Object.assign({}, CFG.games[o.game] || {}, o); GID = GAME.id || 0;
+      const go = () => { paintPill(); flush(); };
+      if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+    },
+    who(){ return S.who ? {h:S.who.h, b:S.who.b, pin2:S.who.pin2} : null; },
+    roundStart(mode){ R = {mode:String(mode||''), t0:Date.now(), n:0, f:0, r:0, hi:0}; },
+    answer(o){
+      o = o || {}; if (!R) this.roundStart(o.mode);
+      const tries = o.tries || 1, now = Date.now(), it = String(o.item == null ? '' : o.item).slice(0,60);
+      const ms = R.last ? now - R.last : now - R.t0; R.last = now;
+      if (tries === 1){ R.n++; if (o.ok) R.f++; }
+      if (o.ok) R.r++;
+      if (o.hint) R.hi++;
+      S.ev.push({t:Math.floor(now/1000), u:S.who&&S.who.h, b:S.who&&S.who.b, gn:GID, m:String(o.mode||R.mode||''), std:String(o.std||''), it, gv:String(o.given==null?'':o.given).slice(0,30), ok:o.ok?1:0, tr:tries, hi:o.hint?1:0, ms:Math.min(ms, 600000)});
+      save();
+    },
+    round(o){
+      o = o || {}; const rr = R || {mode:'', t0:Date.now(), n:0, f:0, r:0, hi:0};
+      const mode = String(o.mode != null ? o.mode : rr.mode);
+      const rec = {id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), t:Math.floor(Date.now()/1000), u:S.who&&S.who.h, b:S.who&&S.who.b, gn:GID, mode, m:modeId(mode), d:today(),
+        min:Math.round((Date.now()-rr.t0)/60000), n:o.total!=null?o.total:rr.n, f:o.first!=null?o.first:rr.f, r:o.right!=null?o.right:rr.r, hi:o.hints!=null?o.hints:rr.hi, s:o.stars||0};
+      rec.c = encode({u:rec.u, g:rec.gn, m:rec.m, d:rec.d, min:rec.min, n:rec.n, f:rec.f, r:rec.r, hi:rec.hi, s:rec.s});
+      S.rounds.push(rec); save(); R = null; setTimeout(flush, 50);
+      return rec;
+    },
+    card: cardHTML,
+    open: openBox
+  };
+})();
+</script>
+<!-- TD-TRACK END -->
+
   <div class="foot"><span>MA.5.FR.2.1 · 2.2 · 2.3 · 2.4 · Fraction operations</span><span>© 2026 Teacher Dallas. All rights reserved.</span></div>
 </div>
 <script>
@@ -222,6 +399,11 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const say=(h,m)=>{if(window.TDCoach)TDCoach.say(h,m||'')};
 const panel=$('panel'),stage=$('stage'),work=$('work');
 const NS='http://www.w3.org/2000/svg';
+// ---------- play tracking (TD-Track): every check + each round, no names
+const STD={like:'MA.5.FR.2.1',unlike:'MA.5.FR.2.1',mixed:'MA.5.FR.2.1',multiply:'MA.5.FR.2.2',divide:'MA.5.FR.2.4',scale:'MA.5.FR.2.3'};
+const plain=h=>String(h).replace(/<span class="fr[^"]*"><span>(.*?)<\/span><span>(.*?)<\/span><\/span>/g,' $1/$2 ').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+const gv=v=>v===null||v===undefined?'':Array.isArray(v)?(v[1]===1?String(v[0]):v[0]+'/'+v[1]):String(v);
+function track(ok,given,hint){try{const p=S.p,st=S.kind==='scale'?null:step();window.TDTrack&&TDTrack.answer({mode:S.kind,std:STD[S.kind],item:plain(p.stmt).replace(/= \?$/,'').trim()+(st?' ['+st.id+']':''),given:gv(given),ok,tries:(S.kind==='scale'?(S.picked||[]).length:S.miss+1),hint:!!hint})}catch(e){}}
 
 // ---------- Back to your sheet: add a page here when a fractions packet is made (key = mode).
 // Open a mode directly with #like, #unlike, #mixed, #multiply, #divide, #scale, #mix or #learn; add a level with #unlike-2.
@@ -467,7 +649,7 @@ function newProblem(){S.picked=null;let k=S.mode;if(k==='mix')k=one(LVK);S.kind=
   if(k==='scale'){S.p=genScale();S.done=false;S.fb='';renderScale();return}
   const p=GEN[k]();p.doneIds=new Set();p.has=id=>p.doneIds.has(id);S.p=p;S.si=0;S.stepMiss=false;S.miss=0;S.fb='';S.done=false;S.showAll=false;render();
   const st=step();say(LV()===3?`<p>On your own! Solve it on paper or in your head, then type the answer. Stuck? Tap <b>Show me how</b>.</p>`:`<p>${st.tip}</p>`)}
-function startRound(){S.idx=0;S.roundPts=0;S.roundMax=0;S.n=S.mode==='scale'?8:5;newProblem()}
+function startRound(){S.tdRec=null;S.hints=0;try{window.TDTrack&&TDTrack.roundStart(S.mode)}catch(e){}S.idx=0;S.roundPts=0;S.roundMax=0;S.n=S.mode==='scale'?8:5;newProblem()}
 function award(first){S.roundMax++;if(first){S.roundPts++;S.score+=10+Math.min(S.streak,5)*2;S.streak++}else S.streak=0;stat()}
 
 function dots(){let h='<span class="dots">';for(let i=0;i<S.n;i++)h+=`<i class="${i<S.idx?'ok':i===S.idx?'on':''}"></i>`;return h+'</span>'}
@@ -508,7 +690,7 @@ function readAnswer(st){
   const W=$('inW')?$('inW').value.trim():'',N=$('inN').value.trim(),D=$('inD').value.trim();
   if(!/^\d*$/.test(W)||!/^\d+$/.test(D)||+D===0)return null;
   if(N===''&&W!=='')return [+W,1];if(!/^\d+$/.test(N))return null;return [(+W||0)*(+D)+(+N),+D]}
-function check(v){const st=step();if(v===null){S.fb=`<div class="fb bad">Type ${st.kind==='num'?'a whole number':'the numerator and the denominator'} first.</div>`;render();return}
+function check(v){const st=step();if(v!==null)track(st.kind==='num'?v===st.ans:same(v,st.ans),v,false);if(v===null){S.fb=`<div class="fb bad">Type ${st.kind==='num'?'a whole number':'the numerator and the denominator'} first.</div>`;render();return}
   const ok=st.kind==='num'?v===st.ans:same(v,st.ans);
   if(ok)return stepDone(S.miss===0,v);
   S.miss++;const hint=S.coach?st.hint:'Look at the model and try again.';
@@ -527,7 +709,7 @@ function formNote(v){const p=S.p;if(!Array.isArray(v)||!$('inN'))return '';const
   if(s[0]>s[1]&&!typedMixed)return `<div class="fb good">Right! You can also write it as the mixed number ${nice(p.ans)}.</div>`;
   if(gcd(...(typedMixed?[v[0]%v[1],v[1]]:v))>1)return `<div class="fb good">Right! In simplest form it is ${nice(p.ans)}.</div>`;return ''}
 function markAll(){const p=S.p;p.steps.forEach(s=>p.doneIds.add(s.id))}
-function revealStep(msg){const p=S.p,st=step();
+function revealStep(msg){const p=S.p,st=step();track(false,'',true);S.hints=(S.hints||0)+1;
   if(LV()===3){S.done=true;S.doneMsg='Here is how.';award(false);markAll();S.fb=`<div class="fb bad">The work card shows every step. Try the next one!</div>`;say('<p>No problem. Read the work card one line at a time, then try the next one.</p>');render();return}
   S.stepMiss=true;p.doneIds.add(st.id);S.si++;S.miss=0;
   const ansH=st.kind==='num'?st.ans:nice(st.ans);
@@ -548,7 +730,7 @@ function renderScale(){const p=S.p;$('tag').textContent='Bigger or smaller?';
   if(S.done){const why={lt:`${p.f.h} is less than 1, so you get only part of ${p.N}.`,gt:`${p.f.h} is more than 1, so you get all of ${p.N} and then some more.`,eq:`${p.f.h} equals 1, and anything times 1 stays the same.`}[p.k];
     h+=`<div class="why">${why}</div><div class="row"><button class="btn" data-a="next">${S.idx+1>=S.n?'Finish round':'Next'}</button></div>`}
   panel.innerHTML=h;if(!S.done)say('<p>Look at the fraction. Is it <b>less than 1</b>, <b>more than 1</b>, or <b>equal to 1</b>? That tells you everything.</p>')}
-function pickScale(k){const p=S.p;S.picked=S.picked||[];if(S.done||S.picked.includes(k))return;S.picked.push(k);
+function pickScale(k){const p=S.p;S.picked=S.picked||[];if(S.done||S.picked.includes(k))return;S.picked.push(k);track(k===p.k,k,false);
   if(k===p.k){S.done=true;award(S.picked.length===1);say(S.picked.length===1?'<p>Yes! You predicted it without multiplying.</p>':'<p>There it is.</p>','yay')}else say('<p>Not that one. Is the fraction more or less than 1 whole?</p>','oops');renderScale()}
 
 // ---------- round end
@@ -557,10 +739,11 @@ function nextItem(){S.idx++;S.picked=null;if(S.idx>=S.n)return finishRound();new
 function finishRound(){const r=S.roundMax?S.roundPts/S.roundMax:0;const st=r>=.9?3:r>=.6?2:1;let up=false;const k=S.mode;
   if(LVK.includes(k)){if(st>=2)S.good[k]++;else S.good[k]=0;if(S.good[k]>=2&&S.lv[k]<3){S.lv[k]++;S.good[k]=0;up=true;saveLv()}}
   const pg=SHEET[k],ready=st>=2;
+  let tcard='';try{if(window.TDTrack){if(!S.tdRec)S.tdRec=TDTrack.round({mode:k,stars:st,total:S.roundMax,first:S.roundPts,right:S.roundMax,hints:S.hints||0});tcard=TDTrack.card(S.tdRec)}}catch(e){}
   panel.innerHTML=`<div class="done"><div class="stars" aria-label="${st} stars">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><h2>Round complete</h2><p>${S.roundPts} of ${S.roundMax} right on the first try</p>
    ${up?`<div class="why"><b>Level up!</b> Level ${S.lv[k]}: ${LVN[S.lv[k]]}.</div>`:''}
    ${pg?`<div class="sheet">${SHEET_ICON}<div><b>${ready?'Back to your sheet':'Play one more round, then your sheet'}</b><small>${pg}</small></div></div>`:''}
-   <div class="row" style="justify-content:center"><button class="btn" data-a="new">Next round</button></div></div>`;
+   ${tcard}<div class="row" style="justify-content:center"><button class="btn" data-a="new">Next round</button></div></div>`;
   say(st===3?'<p>Three stars! You are a fraction factory boss.</p>':st===2?'<p>Nice work! One more round and you\'ll own it.</p>':'<p>Good effort. Try one more round, and use the model when you get stuck.</p>',st>=2?'yay':'');S.round++;stat()}
 
 // ---------- Learn mode: short lessons with the same models, then a quick check
@@ -615,7 +798,7 @@ panel.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.d
   if(b.dataset.l){S.lesson=+b.dataset.l;S.slide=0;S.order=null;S.ck=[];S.ckDone=false;renderSlide();return}
   if(b.dataset.k){const i=+b.dataset.k,L=LESSONS[S.lesson];if(S.ckDone)return;S.ck.push(i);if(L.check.c[i][1]){S.ckDone=true;say('<p>Yes! Now try it in the game.</p>','yay')}else say('<p>Not that one. Look back at the lesson if you need to.</p>','oops');renderCheck();return}
   if(b.dataset.s){pickScale(b.dataset.s);return}
-  if(b.dataset.c){const c=S.choices[+b.dataset.c],st=step();const ok=st.kind==='num'?c.v===st.ans:same(c.v,st.ans);
+  if(b.dataset.c){const c=S.choices[+b.dataset.c],st=step();const ok=st.kind==='num'?c.v===st.ans:same(c.v,st.ans);track(ok,c.v,false);
     if(ok){stepDone(S.miss===0,c.v)}else{b.classList.add('bad');b.disabled=true;S.miss++;if(S.miss>=2&&S.coach){revealStep(`Here's how: ${st.hint}`)}else{S.fbTmp=1;say(`<p>${S.coach?st.hint:'Look at the model and try again.'}</p>`,'oops')}}return}
   const a=b.dataset.a;
   if(a==='check')check(readAnswer(step()));
@@ -637,6 +820,7 @@ function setMode(m,lv){if(!TITLE[m])m='learn';S.mode=m;S.kind=m==='mix'?null:m;
 function fromHash(){const mt=location.hash.slice(1).match(/^([a-z]+)(?:-([123]))?$/);if(!mt)return setMode('learn');setMode(mt[1],mt[2]?+mt[2]:0)}
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>setMode(c.dataset.m)));
 window.addEventListener('hashchange',fromHash);
+try{window.TDTrack&&TDTrack.init({game:'fraction-factory'})}catch(e){}
 stat();fromHash();
 window.FF={GEN,genScale,S,same,simp};
 })();
