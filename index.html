@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Teacher Dallas Math Arcade</title>
-<meta name="claude:search" content="Teacher Dallas Math Arcade is a classroom home page that collects 5th grade math review games in one place. A cartoon Mr. Dallas greets students in a speech bubble; they pick a game cabinet and press Play to open it. Night-blue arcade hallway with glowing cabinet cards, each showing a small preview screen and the skill it practices.">
+<meta name="claude:search" content="Teacher Dallas Math Arcade is a classroom home page that collects 5th grade math review games in one place. A cartoon Mr. Dallas greets students in a speech bubble; they pick a game cabinet and press Play to open it. Purple Number Realm arcade hallway with glowing cabinet cards, each showing the anime-style boss of its game's district and the skill it practices. A Number Realm map shows each game as a district guarded by a boss, with story episodes and a link to the Realm Arena battle game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +19,8 @@ body{margin:0;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-a
 .wrap{max-width:1100px;margin:0 auto;padding-block:20px 40px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 :focus-visible{outline:3px solid var(--hl);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div class="wrap">
+</style><style>#rlmArena,a[href="#arena-off"]{display:none!important}</style>
+</head><body><div class="wrap">
 
 <style>
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
@@ -55,6 +56,262 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
   </div>
   <div class="count" aria-live="polite"><b id="n">0</b><small>games</small></div>
 </header>
+<!-- TD-REALM-HUB START (Number Realm map + episodes, built by realm/build_hub.py; do not edit the copy inside the hub) -->
+<style>
+.rlm{margin-top:22px;background:linear-gradient(165deg,#2a1450,#120a2a 70%);border:2px solid #7a52d6;border-radius:22px;padding:16px 18px 18px;box-shadow:0 0 34px rgba(150,90,255,.25)}
+.rlm-top{display:flex;justify-content:space-between;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.rlm h2{margin:0;font:800 clamp(24px,3.4vw,32px)/1.1 'Baloo 2',sans-serif}
+.rlm .gt{background:linear-gradient(90deg,#ffd23f,#ff7ad9,#7cf9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rlm-sub{color:#d7c4ff;font-weight:800;font-size:15px;margin:4px 0 0}
+.rlm-b{font:800 15px Nunito,sans-serif;border:2px solid #b388ff;background:#24104a;color:#fff;border-radius:999px;padding:7px 16px;min-height:42px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.rlm-b:hover{background:#341866}.rlm-b.y{background:#ffd23f;color:#1b1040;border-color:#ffd23f}
+.rlm-eps{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.rlm-ep{font:800 14px Nunito,sans-serif;border:2px solid #b388ff;background:#1d0d42;color:#fff;border-radius:14px;padding:8px 12px;cursor:pointer;text-align:left;min-height:44px}
+.rlm-ep small{display:block;color:#d7c4ff;font-size:12px}
+.rlm-ep.new{border-color:#ffd23f;box-shadow:0 0 16px rgba(255,210,63,.4)}
+.rlm-ep[disabled]{opacity:.45;cursor:default}
+.rlm-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+.rlm-d{position:relative;display:block;text-decoration:none;color:#fff;background:#1d0d42;border:2px solid #4a2f8a;border-radius:16px;padding:10px 10px 9px;text-align:center;transition:transform .15s}
+.rlm-d:hover{transform:translateY(-3px);border-color:#b388ff}
+.rlm-d .e{font-size:38px;line-height:1.1;display:block;filter:drop-shadow(0 0 8px #ff4fd8) grayscale(.15)}
+.rlm-d b{display:block;font:800 15px/1.15 'Baloo 2',sans-serif}
+.rlm-d small{display:block;color:#d7c4ff;font-weight:800;font-size:12px;line-height:1.25}
+.rlm-d .st{display:block;margin-top:4px;font-weight:900;font-size:12px;color:#ff9fb3}
+.rlm-d.free{border-color:#2ee59d;background:linear-gradient(170deg,#173e3a,#122a3a)}
+.rlm-d.free .e{filter:drop-shadow(0 0 8px #2ee59d) grayscale(1) opacity(.55)}
+.rlm-d.free .st{color:#2ee59d}
+.rlm-gate{margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(255,79,216,.08);border:2px dashed #ff4fd8;border-radius:16px;padding:10px 14px}
+.rlm-gate .g{font-size:44px;filter:drop-shadow(0 0 12px #ff4fd8)}
+.rlm-gate p{margin:0;font-weight:800;flex:1;min-width:220px}
+.rlm-bar{height:12px;background:#3b2466;border-radius:8px;overflow:hidden;margin-top:6px}.rlm-bar i{display:block;height:100%;background:linear-gradient(90deg,#7cf9ff,#ffd23f)}
+.rlm-ov{position:fixed;inset:0;z-index:100;background:rgba(8,4,24,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.rlm-box{background:linear-gradient(170deg,#2a1450,#0e0726);color:#fff;border:3px solid #b388ff;border-radius:22px;max-width:640px;width:100%;padding:20px 22px;font:18px/1.55 Nunito,system-ui,sans-serif;box-shadow:0 0 50px rgba(179,136,255,.5)}
+.rlm-box h3{margin:0 0 8px;font:800 26px 'Baloo 2',sans-serif;color:#ffd23f}
+.rlm-scene{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;min-height:170px}
+.rlm-who{width:120px;height:120px;border-radius:50%;overflow:hidden;background:#ffd23f;box-shadow:0 0 0 4px #ffd23f;display:grid;place-items:center;font-size:76px}
+.rlm-who img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.rlm-who.gl{background:#3a0a5a;box-shadow:0 0 0 4px #ff4fd8,0 0 30px #ff4fd8;animation:rlmGl .25s steps(2) infinite}
+@keyframes rlmGl{50%{transform:translate(2px,-1px) skewX(4deg);filter:hue-rotate(60deg)}}
+.rlm-line{font-weight:800;font-size:19px}
+.rlm-line .sp{display:block;font-size:13px;color:#d7c4ff;text-transform:uppercase;letter-spacing:1px}
+.rlm-nav{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:8px;flex-wrap:wrap}
+.rlm-dots{color:#d7c4ff;font-weight:800;font-size:14px}
+.rlm-in{font:800 24px/1 monospace;letter-spacing:4px;text-align:center;width:100%;border:3px solid #b388ff;border-radius:12px;padding:8px;margin:8px 0;background:#0f0726;color:#fff;text-transform:uppercase}
+.rlm-err{min-height:1.4em;font-weight:800;color:#ff9fb3}
+.ow-tools{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;margin-top:12px}
+.ow-picks{display:flex;gap:6px;align-items:center;font-weight:800;font-size:13px;color:#d7c4ff}
+.ow-picks button{width:40px;height:40px;border-radius:50%;padding:0;border:3px solid #6a4bb0;background:#2a1650 center/cover;cursor:pointer}
+.ow-picks button[aria-pressed=true]{border-color:#ffd23f;box-shadow:0 0 12px #ffd23f}
+.ow-map{position:relative;width:100%;aspect-ratio:16/9;margin-top:10px;border-radius:18px;overflow:hidden;border:3px solid #7a52d6;box-shadow:0 0 30px rgba(150,90,255,.3);background:#120a2a url(ow/map.webp) center/cover;outline:none}
+.ow-map:focus-visible{border-color:#7cf9ff}
+.ow-map svg{position:absolute;inset:0;width:100%;height:100%}
+.ow-edge{fill:none;stroke:#fff7e0;stroke-width:7;stroke-dasharray:1 16;stroke-linecap:round;opacity:.9;filter:drop-shadow(0 0 3px rgba(0,0,0,.8))}
+.ow-edge.lit{stroke:#ffd23f;opacity:1}
+.ow-node{cursor:pointer}.ow-node:focus{outline:none}
+.ow-node .ring{fill:rgba(27,16,64,.85);stroke:#b388ff;stroke-width:5}
+.ow-node.free .ring{stroke:#ffd23f;filter:drop-shadow(0 0 10px #ffd23f)}
+.ow-node.here .ring{stroke:#fff;stroke-width:7}
+.ow-node .lbl{font:900 19px 'Baloo 2',Nunito,sans-serif;fill:#fff;stroke:#1b1040;stroke-width:6px;paint-order:stroke;text-anchor:middle}
+.ow-node .gem{font-size:26px}
+.ow-gate .ring{stroke:#ff4fd8;filter:drop-shadow(0 0 14px #ff4fd8)}
+.ow-gate.open .ring{stroke:#ffd23f;animation:owPulse 1.4s ease-in-out infinite}
+@keyframes owPulse{50%{stroke-width:10}}
+.ow-world{font:900 30px 'Baloo 2',Nunito,sans-serif;fill:#fff;stroke:#3a0a5a;stroke-width:9px;paint-order:stroke;text-anchor:middle;letter-spacing:1px;pointer-events:none}
+.ow-world tspan.n{fill:#ffd23f;font-size:20px}
+#owHero{pointer-events:none}#owHero .bob{animation:owBob .9s ease-in-out infinite}#owHero.walk .bob{animation:owHop .26s ease-in-out infinite}
+@keyframes owBob{50%{transform:translateY(-6px)}}@keyframes owHop{50%{transform:translateY(-14px)}}
+.ow-pad{position:absolute;right:10px;bottom:10px;display:none;grid-template-columns:repeat(3,46px);grid-template-rows:repeat(3,46px);gap:2px}
+.ow-pad button{border:2px solid #b388ff;background:rgba(27,16,64,.82);color:#fff;font:900 20px Nunito;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.ow-pad .u{grid-area:1/2}.ow-pad .l{grid-area:2/1}.ow-pad .r{grid-area:2/3}.ow-pad .d{grid-area:3/2}.ow-pad .ok{grid-area:2/2;background:#ffd23f;color:#1b1040;border-color:#ffd23f;font-size:14px}
+@media (pointer:coarse){.ow-pad{display:grid}.ow-keys{display:none}}
+.ow-card{margin:10px auto 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#1d0d42;border:2px solid #b388ff;border-radius:16px;padding:10px 14px}
+.ow-card>img{width:76px;height:76px;object-fit:contain;flex:none;filter:drop-shadow(0 0 10px rgba(255,79,216,.6))}
+.ow-card .tx{flex:1;min-width:220px}
+.ow-card h3{margin:0;font:900 22px/1.1 'Baloo 2',Nunito,sans-serif}
+.ow-card .w{font:800 12px Nunito,sans-serif;color:#d7c4ff;text-transform:uppercase;letter-spacing:.8px}
+.ow-card .s{font-size:14px;color:#e9ddff;margin:2px 0 0;font-weight:700}
+.ow-tip{display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:14px;line-height:1.35;color:#2a1650;background:#fff7e0;border-radius:12px;padding:6px 10px;font-weight:800}
+.ow-tip img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 25%;background:#ffd23f;flex:none}
+.ow-go{display:flex;gap:8px;flex-wrap:wrap}
+.ow-keys{color:#d7c4ff;font-size:13px;font-weight:700}
+.ow-keys kbd{background:#2a1650;border:1px solid #6a4bb0;border-bottom-width:3px;border-radius:6px;padding:0 6px;font:800 12px Nunito;color:#fff}
+.rlm-map[hidden],.ow-wrap[hidden]{display:none}
+@media(max-width:700px){.ow-world{font-size:40px}.ow-node .lbl{font-size:26px}.ow-card>img{width:56px;height:56px}}
+@media(prefers-reduced-motion:reduce){#owHero .bob,#owHero.walk .bob,.ow-gate.open .ring{animation:none}}
+@media(max-width:560px){.rlm-scene{grid-template-columns:1fr;justify-items:center;text-align:center}.rlm-who{width:90px;height:90px;font-size:56px}}
+@media(prefers-reduced-motion:reduce){.rlm *{animation:none!important}}
+</style>
+<section class="rlm" id="realm" aria-label="The Number Realm">
+  <div class="rlm-top"><div><h2><span class="gt">The Number Realm</span></h2><p class="rlm-sub">The Glitch scrambled the math. Walk your fighter to a district and beat its boss to win a crystal shard.</p></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="rlm-b" id="rlmCode">💎 Enter a shard code</button><button class="rlm-b" id="rlmPass">🎟 Arena Pass</button><a class="rlm-b y" id="rlmArena" href="#arena-off" target="_blank" rel="noopener">⚔️ Realm Arena</a></div></div>
+  <div class="rlm-eps" id="rlmEps"></div>
+  <div class="ow-tools"><div class="ow-picks" id="owPicks" role="group" aria-label="Pick your fighter">Your fighter</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span class="ow-keys" id="owKeys"><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> walk · <kbd>Enter</kbd> play · or tap a stop</span><button class="rlm-b" id="owSnd" aria-pressed="false">🔇 Sounds</button><button class="rlm-b" id="owView">☰ List view</button></div></div>
+  <div class="ow-wrap" id="owWrap">
+    <div class="ow-map" id="owMap" tabindex="0" aria-label="World map. Use arrow keys to walk to a district, Enter to play.">
+      <svg viewBox="0 0 1600 900" id="owSvg"></svg>
+      <div class="ow-pad" aria-hidden="true"><button class="u" data-d="0,-1">▲</button><button class="l" data-d="-1,0">◀</button><button class="ok" data-d="go">GO</button><button class="r" data-d="1,0">▶</button><button class="d" data-d="0,1">▼</button></div>
+    </div>
+    <div class="ow-card" id="owCard" aria-live="polite"></div>
+  </div>
+  <div class="rlm-map" id="rlmMap" hidden></div>
+  <div class="rlm-gate"><span class="g">👾</span><p><span id="rlmGateTxt"></span><span class="rlm-bar"><i id="rlmGateBar" style="width:0"></i></span></p></div>
+</section>
+<script>
+(function(){
+  const R={"gateNeed":5,"passNeed":3,"g":{"division-dash":{"code":"DD","d":"Remainder Ruins","b":"Remainder Hydra","e":"🐉","story":"The Remainder Hydra grows a new head for every remainder left behind. Divide, Multiply, Subtract, Compare, Bring down, and chop it down!"},"value-vault":{"code":"VV","d":"Vault City","b":"Place-Value Phantom","e":"👻","story":"The Place-Value Phantom slips digits into the wrong places to hide the city's treasure. Read every digit's value to catch it."},"decimal-zap":{"code":"DZ","d":"Power Plant","b":"Zero Zapper","e":"⚡","story":"The Zero Zapper slides decimal points the wrong way and shorts out the power lines. Move the decimal the right number of places to zap it back."},"data-drop":{"code":"DT","d":"Sky Docks","b":"Outlier Ogre","e":"👹","story":"The Outlier Ogre knocks the cargo off the line plots and scrambles the stems and leaves. Put every data point back where it belongs."},"shape-spin":{"code":"SS","d":"Cube Canyon","b":"Volume Golem","e":"🗿","story":"The Volume Golem is built from unit cubes it stole from the canyon. Count faces, edges, and cubes to take it apart."},"quad-squad":{"code":"QS","d":"Polygon Fort","b":"Quad Knight","e":"🛡️","story":"The Quad Knight's shield changes shape to trick you. Name its sides and angles to break through."},"cubes-quest":{"code":"CQ","d":"Word Woods","b":"Riddle Wraith","e":"🌲","story":"The Riddle Wraith hides the numbers inside tricky word problems. Circle, Underline, Box, Evaluate, Solve to light up the woods."},"fence-fill":{"code":"FF","d":"Garden Walls","b":"Perimeter Python","e":"🐍","story":"The Perimeter Python wraps around the gardens and mixes up inside and outside. Find the area and perimeter to trap it."},"fraction-factory":{"code":"FR","d":"Fraction Foundry","b":"Denominator Dragon","e":"🐲","story":"The Denominator Dragon breathes fire on the factory so no two pieces match. Find common denominators to cool it down."},"measure-machine":{"code":"MM","d":"Clockwork Market","b":"Unit Mimic","e":"⚙️","story":"The Unit Mimic swaps feet for inches and grams for kilograms. Convert every unit to jam its gears."},"order-up":{"code":"OU","d":"Order Harbor","b":"Captain Out-of-Order","e":"🏴‍☠️","story":"Captain Out-of-Order's crew does the steps in any order they like. Follow the order of operations to sink the pirate ship."},"plot-pilot":{"code":"PP","d":"Sky Grid","b":"Coordinate Kraken","e":"🐙","story":"The Coordinate Kraken wraps its tentacles around the grid and swaps x and y. Plot every point right to ground it."},"times-tower":{"code":"TT","d":"Tower Peaks","b":"Carry-Over Colossus","e":"🤖","story":"The Carry-Over Colossus forgets every regrouped digit and the zero placeholder. Multiply carefully to topple it."},"decimal-diner":{"code":"DN","d":"Diner Row","b":"Decimal Gremlin","e":"👺","story":"The Decimal Gremlin messes up every bill on Diner Row. Add, subtract, multiply, and divide decimals to kick it out of the kitchen."}}};
+  const URLS={"division-dash":"games/division-dash/","value-vault":"games/value-vault/","decimal-zap":"games/decimal-zap/","fraction-factory":"games/fraction-factory/","times-tower":"games/times-tower/","order-up":"games/order-up/","decimal-diner":"games/decimal-diner/","data-drop":"games/data-drop/","shape-spin":"games/shape-spin/","quad-squad":"games/quad-squad/","fence-fill":"games/fence-fill/","measure-machine":"games/measure-machine/","plot-pilot":"games/plot-pilot/","cubes-quest":"games/cubes-quest/"};
+  const ORDER=['division-dash','value-vault','decimal-zap','fraction-factory','times-tower','order-up','decimal-diner','data-drop','shape-spin','quad-squad','fence-fill','measure-machine','plot-pilot','cubes-quest'];
+  const EPS=[{"title":"The Glitch Arrives","date":"2026-12-11","show":"Dec 11","scenes":[{"who":"mr","t":"Climbers, we have a problem. Last night something crashed into the Number Realm. It calls itself the Glitch."},{"who":"glitch","t":"Hee hee! I scrambled ALL your math! Remainders left behind! Decimal points sliding the wrong way! Fractions that never match!"},{"who":"mr","t":"The Glitch sent fourteen bosses to guard the districts of the Realm. Every game in this arcade is one district."},{"who":"division-dash","t":"Every remainder you leave behind gives me a new head! Try and chop me down!"},{"who":"mr","t":"Your math is your power. One right answer is a jab. Keep a streak going and you unlock combos, specials, and power moves."},{"who":"mr","t":"Every miss lets a mistake monster escape into your Monster Den. Don't worry. You can recapture them a couple of days later. That's how we get stronger."},{"who":"mr","t":"Beat a boss to win a crystal shard. Collect enough shards, and before winter break we face the Glitch together in the Realm Arena."},{"who":"glitch","t":"You'll never get past my bosses! The Realm is MINE!"},{"who":"mr","t":"We'll see about that. Pick a district, climbers. Let's go!"}]},{"title":"The Glitch Fights Back","date":"2026-12-14","show":"Mon Dec 14","scenes":[{"who":"mr","t":"Great work last week, climbers. Districts are starting to light up all over the Realm map."},{"who":"glitch","t":"So you beat a few of my bosses. Cute. I just made them stronger. Level 2, Level 3, try those!"},{"who":"mr","t":"This week every table becomes a guild. In Table Teams, your guild fights in the Realm Arena. Streaks unlock combos, so help each other stay on a streak."},{"who":"mr","t":"Check your Monster Den too. The monsters that escaped last week are ready to recapture."},{"who":"glitch","t":"On Friday I'm coming for ALL of you. Every block. Every table. Ha!"},{"who":"mr","t":"Then Friday is the Glitch Raid. Every block teams up to bring it down before break. Train hard this week. Let's go!"}]},{"title":"Raid Day","date":"2026-12-18","show":"Fri Dec 18","scenes":[{"who":"glitch","t":"It's me! Your favorite bug! Ready to lose before break?"},{"who":"mr","t":"Not today. Guilds, today we fight the Glitch together in the Realm Arena. If too many tables miss, it strikes back, so check your work."},{"who":"mr","t":"Show your steps, stack your work, and keep that streak alive. Let's free the Number Realm!"}]}];
+  const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ', HK='td-realm-hub-v1', SALT='climb-2026';
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const ld=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+  let H=ld(HK);H.sh=H.sh||{};H.ep=H.ep||{};
+  const saveH=()=>{try{localStorage.setItem(HK,JSON.stringify(H))}catch(e){}};
+  function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
+  function shards(){ // same-site games share localStorage; codes cover the rest
+    const g=ld('td-realm-v1').shards||{};const o=Object.assign({},H.sh);for(const k in g)o[k]=Math.max(o[k]||0,g[k]);return o}
+  function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+  function paint(){
+    const sh=shards(),n=Object.keys(sh).length,need=R.gateNeed;
+    $('rlmMap').innerHTML=ORDER.map(k=>{const g=R.g[k];if(!g)return'';const u=URLS[k];const lv=sh[k]||0;
+      return `<a class="rlm-d${lv?' free':''}" ${u?`href="${u}" target="_blank" rel="noopener"`:'aria-disabled="true"'}><span class="e">${g.e}</span><b>${esc(g.d)}</b><small>${esc(g.b)}</small><span class="st">${lv?'💎 Freed'+(lv>1?' · Lv '+lv:''):(u?'Held by the Glitch':'Coming soon')}</span></a>`}).join('');
+    $('rlmGateTxt').innerHTML=n>=need?`<b>The Glitch Gate is open!</b> You have ${n} shards. Get ready for the Glitch Raid in the Realm Arena.`:`<b>Glitch Gate:</b> ${n} of ${need} shards. Free ${need-n} more district${need-n===1?'':'s'} to be ready for the Glitch Raid.`;
+    if(typeof OW!=='undefined'&&OW)OW.draw();
+    $('rlmGateBar').style.width=Math.min(100,Math.round(100*n/need))+'%';
+    const t=today();
+    $('rlmEps').innerHTML=EPS.map((e,i)=>{const open=e.date<=t;return `<button class="rlm-ep${open&&!H.ep[i]?' new':''}" data-ep="${i}" ${open?'':'disabled'}>${open?'▶':'🔒'} Episode ${i+1}: ${esc(e.title)}<small>${open?(H.ep[i]?'Watch again':'New!'):'Unlocks '+esc(e.show)}</small></button>`}).join('');
+  }
+  function ov(html){const o=document.createElement('div');o.className='rlm-ov';o.innerHTML=`<div class="rlm-box" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);
+    o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-x]')){try{speechSynthesis.cancel()}catch(_){}o.remove()}});return o}
+  function speak(t){try{const ss=speechSynthesis;ss.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.95;const vs=ss.getVoices();const v=vs.find(v=>/en-US/i.test(v.lang)&&/male|david|guy|daniel|aaron|mark/i.test(v.name))||vs.find(v=>/en-US/i.test(v.lang));if(v)u.voice=v;ss.speak(u)}catch(e){}}
+  function play(i){
+    const ep=EPS[i];let k=0,voice=false;H.ep[i]=1;saveH();
+    const av=(document.querySelector('#tdav img')||{}).src||'';
+    const o=ov(`<h3>Episode ${i+1}: ${esc(ep.title)}</h3><div class="rlm-scene"><div class="rlm-who" id="rlmWho"></div><div class="rlm-line" id="rlmLine" aria-live="polite"></div></div>
+      <div class="rlm-nav"><span class="rlm-dots" id="rlmDots"></span><span style="display:flex;gap:8px"><button class="rlm-b" id="rlmVoice" aria-pressed="false">🔈 Listen</button><button class="rlm-b" id="rlmBack">◀</button><button class="rlm-b y" id="rlmNext">Next ▶</button></span></div>`);
+    function show(){const s=ep.scenes[k];const gl=s.who==='glitch';const w=o.querySelector('#rlmWho');w.className='rlm-who'+(gl?' gl':'');
+      w.innerHTML=gl?'👾':(s.who==='mr'&&av?`<img src="${av}" alt="Mr. Dallas">`:(R.g[s.who]?R.g[s.who].e:'✨'));
+      o.querySelector('#rlmLine').innerHTML=`<span class="sp">${gl?'The Glitch':s.who==='mr'?'Mr. Dallas':(R.g[s.who]?esc(R.g[s.who].b):'')}</span>${esc(s.t)}`;
+      o.querySelector('#rlmDots').textContent=(k+1)+' / '+ep.scenes.length;o.querySelector('#rlmBack').disabled=k===0;
+      o.querySelector('#rlmNext').textContent=k===ep.scenes.length-1?'Done ✓':'Next ▶';if(voice)speak(s.t)}
+    o.querySelector('#rlmNext').onclick=()=>{if(k<ep.scenes.length-1){k++;show()}else{try{speechSynthesis.cancel()}catch(e){}o.remove();paint()}};
+    o.querySelector('#rlmBack').onclick=()=>{if(k>0){k--;show()}};
+    o.querySelector('#rlmVoice').onclick=e=>{voice=!voice;e.target.setAttribute('aria-pressed',voice);e.target.textContent=voice?'🔊 Listening':'🔈 Listen';if(voice)speak(ep.scenes[k].t);else try{speechSynthesis.cancel()}catch(_){}};
+    show();o.querySelector('#rlmNext').focus();
+  }
+  async function hashPin(p){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(SALT+':'+p));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16)}
+  function codeOv(){
+    const o=ov(`<h3>💎 Enter a shard code</h3><p>When you beat a boss, the game shows a code like <b>DD-7K4Q</b>. Type your climber code and the shard code to light up that district.</p>
+      <label>Climber code<input class="rlm-in" id="rlmPin" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(H.pin||'')}"></label>
+      <label>Shard code<input class="rlm-in" id="rlmSc" maxlength="7" autocomplete="off" placeholder="DD-7K4Q"></label>
+      <div class="rlm-err" id="rlmErr"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="rlm-b" data-x>Close</button><button class="rlm-b y" id="rlmOk">Add shard</button></div>`);
+    o.querySelector('#rlmOk').onclick=async()=>{const pin=o.querySelector('#rlmPin').value.trim(),sc=o.querySelector('#rlmSc').value.trim().toUpperCase().replace(/\s/g,''),err=o.querySelector('#rlmErr');
+      if(!/^\d{4}$/.test(pin)){err.textContent='Type your 4-digit climber code.';return}
+      const m=sc.match(/^([A-Z]{2})-?([0-9A-Z]{4})$/);if(!m){err.textContent='A shard code looks like DD-7K4Q.';return}
+      const gk=Object.keys(R.g).find(k=>R.g[k].code===m[1]);if(!gk){err.textContent='That district letter pair is not in the Realm.';return}
+      let h;try{h=await hashPin(pin)}catch(e){err.textContent='This page cannot check codes here.';return}
+      let n=fnv('realm:'+h+':'+gk),s='';for(let i=0;i<4;i++){s+=B32[n&31];n>>>=5}
+      if(s!==m[2]){err.textContent='That code does not match your climber code. Check each letter.';return}
+      H.sh[gk]=Math.max(H.sh[gk]||0,1);H.pin=pin;saveH();err.style.color='#2ee59d';err.textContent=`💎 ${R.g[gk].d} is freed!`;paint()};
+  }
+  const PASS_NEED=R.passNeed||3;
+  const SH=()=>{const o=shards();if(DEMO)['division-dash','value-vault','times-tower'].forEach(k=>o[k]=o[k]||1);return o};
+  const DEMO=/[?&]realmdemo=1/.test(location.search);
+  function passOv(){const n=Object.keys(shards()).length;const arena=$('rlmArena').getAttribute('href')||'#';
+    if(n<PASS_NEED){ov(`<h3>🎟 Arena Pass</h3><p>Free <b>${PASS_NEED} districts</b> to earn your Arena Pass. It unlocks <b>Solo vs CPU</b> in the Realm Arena, where you control a fighter against the computer.</p><p>You have <b>${n}</b> of ${PASS_NEED} shards. Beat ${PASS_NEED-n} more boss${PASS_NEED-n===1?'':'es'}!</p><div style="display:flex;justify-content:flex-end"><button class="rlm-b" data-x>OK</button></div>`);return}
+    const o=ov(`<h3>🎟 You earned the Arena Pass!</h3><p>You freed ${n} districts. Type your climber code to see your pass.</p>
+      <label>Climber code<input class="rlm-in" id="rlmPPin" inputmode="numeric" maxlength="4" autocomplete="off" value="${esc(H.pin||'')}"></label>
+      <div class="rlm-err" id="rlmPErr"></div><div id="rlmPOut"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="rlm-b" data-x>Close</button><button class="rlm-b y" id="rlmPOk">Show my pass</button></div>`);
+    o.querySelector('#rlmPOk').onclick=async()=>{const pin=o.querySelector('#rlmPPin').value.trim(),err=o.querySelector('#rlmPErr');
+      if(!/^\d{4}$/.test(pin)){err.textContent='Type your 4-digit climber code.';return}
+      let h;try{h=await hashPin(pin)}catch(e){err.textContent='This page cannot make codes here.';return}
+      let x=fnv('arena:'+h),c='';for(let i=0;i<4;i++){c+=B32[x&31];x>>>=5}
+      H.pin=pin;saveH();err.textContent='';
+      o.querySelector('#rlmPOut').innerHTML=`<p style="font:900 40px 'Baloo 2',Nunito,sans-serif;color:#ffd23f;text-align:center;letter-spacing:4px;margin:10px 0">AP-${c}</p><p>Open the Realm Arena, pick <b>🤖 Solo vs CPU</b>, and type your climber code and this pass.</p>${arena!=='#'?`<p style="text-align:center"><a class="rlm-b y" href="${esc(arena)}" target="_blank" rel="noopener">⚔️ Go to the Realm Arena</a></p>`:''}`};
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-ep]');if(b&&!b.disabled)play(+b.dataset.ep);if(e.target.closest('#rlmCode'))codeOv();if(e.target.closest('#rlmPass'))passOv()});
+
+  // ===== World Map (walk-around overworld) =====
+  const OW=(function(){
+    const WORLDS=[{n:1,name:'Number Meadows',x:300,y:790},{n:2,name:'Decimal Harbor',x:1180,y:820},{n:3,name:'Fraction Peaks',x:330,y:70},{n:4,name:'Sky Data Isles',x:1050,y:140}];
+    const N={start:{x:430,y:705,start:1},
+     'division-dash':{x:225,y:612,w:1},'value-vault':{x:318,y:505,w:1},'times-tower':{x:575,y:585,w:1},'order-up':{x:505,y:415,w:1},
+     'decimal-zap':{x:853,y:712,w:2},'measure-machine':{x:1150,y:705,w:2},'decimal-diner':{x:1400,y:570,w:2},
+     'plot-pilot':{x:1475,y:345,w:4},'quad-squad':{x:1355,y:198,w:4},'cubes-quest':{x:1300,y:92,w:4},'data-drop':{x:1150,y:272,w:4},
+     'fraction-factory':{x:520,y:168,w:3},'fence-fill':{x:400,y:252,w:3},'shape-spin':{x:207,y:222,w:3},gate:{x:787,y:335,gate:1}};
+    const E=[['start','division-dash'],['division-dash','value-vault'],['value-vault','times-tower',[[440,560]]],['times-tower','order-up'],
+     ['order-up','gate',[[640,440]]],['times-tower','decimal-zap',[[700,620],[800,660]]],['decimal-zap','measure-machine',[[1000,735]]],['measure-machine','decimal-diner',[[1300,650]]],
+     ['decimal-diner','plot-pilot',[[1450,460]]],['plot-pilot','quad-squad',[[1420,270]]],['quad-squad','cubes-quest'],['quad-squad','data-drop',[[1250,240]]],
+     ['data-drop','gate',[[1010,300],[900,330]]],['gate','fraction-factory',[[690,250],[600,190]]],['fraction-factory','fence-fill'],['fence-fill','shape-spin',[[300,250]]]];
+    const CH=[['kai','Kai'],['tora','Tora'],['aria','Aria'],['volt','Volt'],['momo','Momo'],['nova','Nova']];
+    const OK='realm-ow-v1',svg=$('owSvg'),SV='http://www.w3.org/2000/svg';
+    let S=ld(OK);S.at=N[S.at]?S.at:'start';S.ch=S.ch||'kai';S.list=!!S.list;S.snd=!!S.snd;const save=()=>{try{localStorage.setItem(OK,JSON.stringify(S))}catch(e){}};
+    const adj={};E.forEach(([a,b,w])=>{(adj[a]=adj[a]||[]).push({to:b,pts:(w||[]).slice()});(adj[b]=adj[b]||[]).push({to:a,pts:(w||[]).slice().reverse()})});
+    const mk=(t,a,p)=>{const e=document.createElementNS(SV,t);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e};
+    let hero,heroImg,busy=false,ac=null;
+    function snd(f,d,type){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(.05,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+    const chime=()=>{[660,880,1320].forEach((f,i)=>setTimeout(()=>snd(f,.18,'triangle'),i*90))};
+    function draw(){
+      svg.innerHTML='';const sh=SH(),n=Object.keys(sh).length,open=n>=PASS_NEED;
+      WORLDS.forEach(w=>{const t=mk('text',{class:'ow-world',x:w.x,y:w.y});t.innerHTML=`<tspan class="n" x="${w.x}" dy="0">WORLD ${w.n}</tspan><tspan x="${w.x}" dy="32">${w.name}</tspan>`});
+      E.forEach(([a,b,w])=>{const p=[N[a],...(w||[]).map(([x,y])=>({x,y})),N[b]];const ok=x=>x==='start'||sh[x]||(x==='gate'&&open);mk('polyline',{class:'ow-edge'+(ok(a)&&ok(b)?' lit':''),points:p.map(q=>q.x+','+q.y).join(' ')})});
+      for(const k in N){const nd=N[k],g=mk('g',{class:'ow-node'+(sh[k]?' free':'')+(k===S.at?' here':'')+(nd.gate?' ow-gate'+(open?' open':''):''),'data-k':k,transform:`translate(${nd.x},${nd.y})`});
+        const r=nd.gate?52:nd.start?30:40;mk('circle',{class:'ring',r},g);
+        if(nd.start)mk('text',{y:10,'text-anchor':'middle','font-size':30},g).textContent='⛺';
+        else mk('image',{href:nd.gate?'ow/glitch.webp':'ow/'+k+'.webp',x:-r+4,y:-r+4,width:2*r-8,height:2*r-8,style:'clip-path:circle(50%)'},g);
+        if(sh[k])mk('text',{class:'gem',x:r-6,y:-r+14},g).textContent='💎';
+        const rv=((ld('realm-run-v1').lv||{})[k]||{}).stars;if(rv)mk('text',{class:'gem',x:-r-4,y:-r+14},g).textContent='⭐';
+        if(nd.gate&&!open)mk('text',{class:'gem',x:r-10,y:-r+18},g).textContent='🔒';
+        if(!nd.start)mk('text',{class:'lbl',y:r+26},g).textContent=nd.gate?'Glitch Gate':(R.g[k]?R.g[k].d:k);}
+      hero=mk('g',{id:'owHero'});const b=mk('g',{class:'bob'},hero);mk('ellipse',{cx:0,cy:34,rx:26,ry:8,fill:'rgba(0,0,0,.45)'},hero);
+      mk('circle',{r:31,fill:'#ffd23f',stroke:'#fff','stroke-width':4},b);heroImg=mk('image',{href:'ow/f-'+S.ch+'.webp',x:-27,y:-27,width:54,height:54,style:'clip-path:circle(50%)'},b);
+      place(N[S.at].x,N[S.at].y-46);card();
+    }
+    function place(x,y){hero.setAttribute('transform',`translate(${x},${y})`)}
+    function card(){const k=S.at,sh=SH(),n=Object.keys(sh).length,open=n>=PASS_NEED;const arena=$('rlmArena').getAttribute('href')||'#';
+      const mr=(document.querySelector('#tdav img')||{}).src||'ow/guide.webp';const tip=t=>`<div class="ow-tip"><img src="${mr}" alt="Mr. Dallas"><span>${esc(t)}</span></div>`;let h;
+      if(k==='start')h=`<img src="ow/guide.webp" alt=""><div class="tx"><div class="w">Start</div><h3>Mr. Dallas's Camp</h3><p class="s">💎 ${n} of 14 districts freed</p>${tip('Pick your fighter and walk the trail. At each stop, run the level and answer the math, then beat the boss game for a crystal shard. Free '+PASS_NEED+' districts and the Glitch Gate gives you an Arena Pass!')}</div>`;
+      else if(k==='gate')h=`<img src="ow/glitch.webp" alt=""><div class="tx"><div class="w">The center of the Realm</div><h3>Glitch Gate · Realm Arena</h3><p class="s">${open?'The gate is open! Get your Arena Pass and fight in Solo vs CPU.':`🔒 Free ${PASS_NEED-n} more district${PASS_NEED-n===1?'':'s'} to open the gate.`}</p></div><div class="ow-go">${open?`<button class="rlm-b y" id="owPass">🎟 Get my Arena Pass</button>`:''}<a class="rlm-b${open?'':' y'}" href="${esc(arena)}" target="_blank" rel="noopener">⚔️ Realm Arena</a></div>`;
+      else{const g=R.g[k]||{},w=WORLDS.find(w=>w.n===N[k].w),u=URLS[k],rs=((ld('realm-run-v1').lv||{})[k]||{}).stars||0,ls=((ld('realm-lane-v1').lv||{})[k]||{}).stars||0;h=`<img src="ow/${k}.webp" alt=""><div class="tx"><div class="w">World ${w.n} · ${esc(w.name)}</div><h3>${esc(g.d||k)}</h3><p class="s">Boss: ${esc(g.b||'')} · ${sh[k]?'💎 Freed'+(sh[k]>1?' · Lv '+sh[k]:''):'Held by the Glitch'}</p>${g.story?tip(g.story):''}</div><div class="ow-go"><a class="rlm-b y" data-play href="runner.html?g=${encodeURIComponent(k)}">🏃 Run the level${rs?' '+'⭐'.repeat(rs):''}</a><a class="rlm-b y" data-play href="lane.html?g=${encodeURIComponent(k)}">🛣 Lane Run${ls?' '+'⭐'.repeat(ls):''}</a>${u?`<a class="rlm-b" href="${esc(u)}" target="_blank" rel="noopener">⚔️ Boss game</a>`:''}</div>`}
+      $('owCard').innerHTML=h;
+    }
+    function route(a,b){const prev={[a]:null},q=[a];while(q.length){const c=q.shift();if(c===b)break;for(const e of adj[c]||[])if(!(e.to in prev)){prev[e.to]={from:c,e};q.push(e.to)}}
+      if(!(b in prev))return null;const st=[];let c=b;while(prev[c]){st.unshift(prev[c]);c=prev[c].from}return st}
+    function walk(to){if(busy||to===S.at||!N[to])return;const st=route(S.at,to);if(!st)return;busy=true;hero.classList.add('walk');
+      const pts=[];for(const s of st)pts.push(...s.e.pts.map(([x,y])=>({x,y})),Object.assign({stop:1},N[s.e.to]));
+      let i=0,p={x:N[S.at].x,y:N[S.at].y},last=performance.now(),acc=0;const SPD=520;
+      function step(now){const dt=Math.min(.05,(now-last)/1000);last=now;let mv=SPD*dt;acc+=mv;if(acc>60){acc=0;snd(220+Math.random()*40,.05)}
+        while(mv>0&&i<pts.length){const t=pts[i],dx=t.x-p.x,dy=t.y-p.y,d=Math.hypot(dx,dy);if(d<=mv){p={x:t.x,y:t.y};mv-=d;i++}else{p={x:p.x+dx/d*mv,y:p.y+dy/d*mv};mv=0;heroImg.setAttribute('transform',dx<0?'scale(-1,1)':'')}}
+        place(p.x,p.y-46);if(i<pts.length)requestAnimationFrame(step);else{busy=false;hero.classList.remove('walk');S.at=to;save();chime();draw()}}
+      requestAnimationFrame(step)}
+    function dir(dx,dy){if(busy)return;const here=N[S.at];let best=null,bs=.35;for(const e of adj[S.at]||[]){const f=e.pts[0]?{x:e.pts[0][0],y:e.pts[0][1]}:N[e.to];const vx=f.x-here.x,vy=f.y-here.y,l=Math.hypot(vx,vy)||1;const sc=(vx*dx+vy*dy)/l;if(sc>bs){bs=sc;best=e.to}}if(best)walk(best);else snd(110,.08)}
+    function go(){if(busy)return;const a=$('owCard').querySelector('a[data-play],#owPass')||(S.at==='gate'?$('owCard').querySelector('a'):null);if(a)a.click()}
+    let vis=false;try{new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe($('owMap'))}catch(e){vis=true}
+    document.addEventListener('keydown',e=>{if(S.list||!vis||document.querySelector('.rlm-ov'))return;const t=e.target;if(t.closest&&t.closest('input,select,textarea,button,a')&&!t.closest('#owMap'))return;
+      const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(m){dir(m[0],m[1]);e.preventDefault()}else if((e.key==='Enter'||e.key===' ')&&(t===document.body||t.closest('#owMap'))){go();e.preventDefault()}});
+    svg.addEventListener('click',e=>{const g=e.target.closest('.ow-node');if(g){if(g.dataset.k===S.at)go();else walk(g.dataset.k)}});
+    document.querySelector('.ow-pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='go')go();else{const [x,y]=b.dataset.d.split(',').map(Number);dir(x,y)}});
+    $('owCard').addEventListener('click',e=>{if(e.target.closest('#owPass'))passOv()});
+    $('owPicks').insertAdjacentHTML('beforeend',CH.map(([k,n])=>`<button data-ch="${k}" aria-pressed="${S.ch===k}" aria-label="${n}" title="${n}" style="background-image:url(ow/f-${k}.webp)"></button>`).join(''));
+    $('owPicks').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;S.ch=b.dataset.ch;save();$('owPicks').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));heroImg.setAttribute('href','ow/f-'+S.ch+'.webp');snd(520,.1,'triangle')};
+    function view(){$('owWrap').hidden=S.list;$('rlmMap').hidden=!S.list;$('owPicks').style.visibility=S.list?'hidden':'';$('owKeys').hidden=S.list;$('owView').textContent=S.list?'🗺 World map':'☰ List view'}
+    $('owView').onclick=()=>{S.list=!S.list;save();view()};
+    const sb=()=>{$('owSnd').textContent=S.snd?'🔊 Sounds':'🔇 Sounds';$('owSnd').setAttribute('aria-pressed',S.snd)};
+    $('owSnd').onclick=()=>{S.snd=!S.snd;save();sb();snd(660,.12,'triangle')};
+    view();sb();
+    return {draw};
+  })();
+  paint();
+})();
+</script>
+<!-- TD-REALM-HUB END -->
+
+
+
 <div class="chips" id="chips" role="group" aria-label="Filter by topic"></div>
 
 <style>
@@ -77,7 +334,31 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
 .cab.soon .marq{background:#2c4096;color:var(--soft);box-shadow:none}
 .cab.soon .play{background:#22357a;color:var(--soft);box-shadow:none;cursor:default}
 .empty{grid-column:1/-1;text-align:center;color:var(--soft);font-weight:800;padding:30px}
+/* Number Realm cabinets (built by realm/build_cabinets.py) */
+.cab{background:linear-gradient(170deg,#2a1450,#120a2a 72%);box-shadow:inset 0 0 0 2px #7a52d6,0 0 30px rgba(150,90,255,.2),0 14px 0 -4px #07041a;border-radius:22px}
+.cab:hover{box-shadow:inset 0 0 0 2px #b388ff,0 0 38px rgba(255,79,216,.3),0 14px 0 -4px #07041a}
+.marq{background:linear-gradient(180deg,#3a1d6e,#1d0d42);border-radius:22px 22px 0 0;border-bottom:2px solid #b388ff;box-shadow:0 6px 24px rgba(255,79,216,.18);padding:12px 16px 10px}
+.marq span{font:800 clamp(28px,3vw,32px)/1.05 'Baloo 2',sans-serif;background:linear-gradient(90deg,#ffd23f,#ff7ad9,#7cf9ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.screen{border:3px solid #b388ff;background:#120a2a;box-shadow:0 0 0 2px #120a2a,0 0 26px rgba(255,79,216,.35)}
+.screen.rl img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+.cab:hover .screen.rl img{transform:scale(1.04)}
+.dist{font:800 14px/1.3 Nunito,sans-serif;color:#d7c4ff}
+.dist b{color:#ff9fb3}
+.skill{color:#fff}
+.tag{background:#24104a;color:#d7c4ff;box-shadow:inset 0 0 0 1px #4a2f8a}
+.tag.t{background:#b388ff;color:#1b1040;box-shadow:none}
+.play{background:linear-gradient(180deg,#ffe066,#ffd23f);color:#1b1040;box-shadow:0 5px 0 #b38900}
+.play:active{box-shadow:0 1px 0 #b38900}
+.cab.soon{background:#1d0d42;box-shadow:inset 0 0 0 2px #4a2f8a}
+.cab.soon .marq{background:#24104a;border-color:#4a2f8a;box-shadow:none}
+.cab.soon .marq span{background:none;color:#d7c4ff;filter:none}
+.cab.soon .play{background:#24104a;color:#d7c4ff;box-shadow:none}
+.chip[aria-pressed=true]{background:linear-gradient(90deg,#ffd23f,#ff9fd8);color:#1b1040}
+.chip{background:#24104a}
+.count{background:#24104a;box-shadow:inset 0 0 0 2px #4a2f8a}
+@media(prefers-reduced-motion:reduce){.screen.rl img{transition:none}}
 </style>
+<script>window.TDR_CAB={"Division Dash":["division-dash","Remainder Ruins","Remainder Hydra"],"Value Vault":["value-vault","Vault City","Place-Value Phantom"],"Decimal Zap":["decimal-zap","Power Plant","Zero Zapper"],"Data Drop":["data-drop","Sky Docks","Outlier Ogre"],"Shape Spin":["shape-spin","Cube Canyon","Volume Golem"],"Quad Squad":["quad-squad","Polygon Fort","Quad Knight"],"CUBES Quest":["cubes-quest","Word Woods","Riddle Wraith"],"Fence & Fill":["fence-fill","Garden Walls","Perimeter Python"],"Fraction Factory":["fraction-factory","Fraction Foundry","Denominator Dragon"],"Measure Machine":["measure-machine","Clockwork Market","Unit Mimic"],"Order Up!":["order-up","Order Harbor","Captain Out-of-Order"],"Plot Pilot":["plot-pilot","Sky Grid","Coordinate Kraken"],"Times Tower":["times-tower","Tower Peaks","Carry-Over Colossus"],"Decimal Diner":["decimal-diner","Diner Row","Decimal Gremlin"]};</script>
 <main class="hall" id="hall" aria-label="Games"></main>
 
 <style>
@@ -89,7 +370,7 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
 </style>
 <section class="how" aria-label="How to play">
   <div class="step"><b>1</b><p><strong>Choose a game</strong> that matches what we are learning.</p></div>
-  <div class="step"><b>2</b><p><strong>Press Play.</strong> Use Back to come back here.</p></div>
+  <div class="step"><b>2</b><p><strong>Press Play.</strong> The game opens in a new tab.</p></div>
   <div class="step"><b>3</b><p><strong>Listen to Mr. Dallas</strong> when you get stuck, then try again.</p></div>
 </section>
 <p class="copy">© 2026 Teacher Dallas. All rights reserved.</p>
@@ -100,33 +381,33 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
   // Add a new game here: one object per cabinet.
   const GAMES = [
     { title: "Division Dash", skill: "Solve division word problems with bar models and long division, step by step.",
-      topic: "Division", lessons: "Go Math 2.4 & 2.5", url: "division-dash/", art: "div", glow: "rgba(255,210,63,.28)" },
+      topic: "Division", lessons: "Go Math 2.4 & 2.5", url: "games/division-dash/", art: "div", glow: "rgba(255,210,63,.28)" },
     { title: "Decimal Zap", skill: "Hop the decimal point to the right place when you multiply or divide by 10, 100, 0.1 and 0.01.",
-      topic: "Decimals", lessons: "Powers of 10", url: "decimal-zap/", art: "dec", glow: "rgba(255,143,199,.3)" },
+      topic: "Decimals", lessons: "Powers of 10", url: "games/decimal-zap/", art: "dec", glow: "rgba(255,143,199,.3)" },
     { title: "Data Drop", skill: "Build line plots and stem-and-leaf plots from a survey story, then find the range, mode, median and mean.",
-      topic: "Data", lessons: "Line plots & stem-and-leaf", url: "data-drop/", art: "data", glow: "rgba(79,201,255,.3)" },
+      topic: "Data", lessons: "Line plots & stem-and-leaf", url: "games/data-drop/", art: "data", glow: "rgba(79,201,255,.3)" },
     { title: "Value Vault", skill: "Crack the vault with number sense: place value moves, number forms, comparing and rounding decimals, powers of 10 and estimating.",
-      topic: "Number sense", lessons: "Place value & estimation", url: "value-vault/", art: "vault", glow: "rgba(62,224,143,.28)" },
+      topic: "Number sense", lessons: "Place value & estimation", url: "games/value-vault/", art: "vault", glow: "rgba(62,224,143,.28)" },
     { title: "Shape Spin", skill: "Spin 3D solids, count faces, edges and vertices, sort them, then measure boxes and find volume, even composite figures.",
-      topic: "Geometry", lessons: "3D shapes & volume", url: "shape-spin/", art: "spin", glow: "rgba(255,179,107,.3)" },
+      topic: "Geometry", lessons: "3D shapes & volume", url: "games/shape-spin/", art: "spin", glow: "rgba(255,179,107,.3)" },
+    { title: "Quad Squad", skill: "Read the marks to classify quadrilaterals, name every shape, sort them in the family, decide always, sometimes or never, and build shapes on a grid.",
+      topic: "Geometry", lessons: "Classify quadrilaterals", url: "games/quad-squad/", art: "quad", glow: "rgba(255,143,199,.3)" },
     { title: "CUBES Quest", skill: "Break down word problems: circle the numbers, underline the question, box key words, cross out extra info, then solve and check.",
-      topic: "Word problems", lessons: "CUBES strategy", url: "cubes-quest/", art: "cubes", glow: "rgba(255,154,61,.3)" },
-    { title: "Decimal Diner", skill: "Run the diner: add, subtract, multiply and divide decimals to get every bill right.",
-      topic: "Decimals", lessons: "Decimal operations", url: "decimal-diner/", art: "diner", glow: "rgba(255,143,199,.3)" },
-    { title: "Times Tower", skill: "Build the tower with multi-digit multiplication: regroup carefully and remember the zero placeholder.",
-      topic: "Multiplication", lessons: "Multi-digit multiplication", url: "times-tower/", art: "times", glow: "rgba(255,210,63,.28)" },
-    { title: "Fraction Factory", skill: "Find common denominators, then add, subtract, multiply and divide fractions.",
-      topic: "Fractions", lessons: "Fraction operations", url: "fraction-factory/", art: "frac", glow: "rgba(255,179,107,.3)" },
-    { title: "Order Up!", skill: "Follow the order of operations (PEMDAS) one step at a time, and spot who solved it right.",
-      topic: "Expressions", lessons: "Order of operations", url: "order-up/", art: "order", glow: "rgba(62,224,143,.28)" },
-    { title: "Plot Pilot", skill: "Plot and read points on the coordinate grid, read story graphs and grow number patterns.",
-      topic: "Graphing", lessons: "Coordinate grid & patterns", url: "plot-pilot/", art: "plot", glow: "rgba(79,201,255,.3)" },
-    { title: "Quad Squad", skill: "Classify and compare quadrilaterals by their sides and angles.",
-      topic: "Geometry", lessons: "Quadrilaterals", url: "quad-squad/", art: "quad", glow: "rgba(255,143,199,.3)" },
-    { title: "Fence & Fill", skill: "Find perimeter and area, even with fractions, decimals and missing sides.",
-      topic: "Geometry", lessons: "Perimeter & area", url: "fence-fill/", art: "fence", glow: "rgba(62,224,143,.28)" },
-    { title: "Measure Machine", skill: "Convert customary and metric units, including mixed units and fractions.",
-      topic: "Measurement", lessons: "Unit conversions", url: "measure-machine/", art: "meas", glow: "rgba(255,179,107,.3)" },
+      topic: "Word problems", lessons: "CUBES strategy", url: "games/cubes-quest/", art: "cubes", glow: "rgba(255,154,61,.3)" },
+    { title: "Order Up!", skill: "PEMDAS: cook each expression in the right order, one line at a time. Pick what comes first, find the mistake in a classmate's work, and turn words into expressions.",
+      topic: "Expressions", lessons: "Order of operations", url: "games/order-up/", art: "order", glow: "rgba(255,210,63,.3)" },
+    { title: "Times Tower", skill: "Estimate first, then build stacked multiplication one digit at a time: multiply, add the carry, write the 0 placeholder and add the rows.",
+      topic: "Multiplication", lessons: "Multi-digit × standard algorithm", url: "games/times-tower/", art: "times", glow: "rgba(255,210,63,.28)" },
+    { title: "Fraction Factory", skill: "Add and subtract fractions and mixed numbers, multiply with area models, divide unit fractions, and predict bigger or smaller. Learn lessons, then guided to on-your-own levels.",
+      topic: "Fractions", lessons: "Fraction operations", url: "games/fraction-factory/", art: "frac", glow: "rgba(62,224,143,.28)" },
+    { title: "Plot Pilot", skill: "Fly a delivery drone on the coordinate grid: plot and read ordered pairs, explain points on real-world graphs, and find the rule for number patterns.",
+      topic: "Graphs & patterns", lessons: "Go Math Ch 17", url: "games/plot-pilot/", art: "plot", glow: "rgba(79,201,255,.3)" },
+    { title: "Measure Machine", skill: "Feed a measurement into the machine: decide multiply or divide, use the conversion chart, and solve mixed units, metric decimals and multi-step word problems.",
+      topic: "Measurement", lessons: "Convert units (5.M.1.1)", url: "games/measure-machine/", art: "measure", glow: "rgba(255,179,107,.3)" },
+    { title: "Fence & Fill", skill: "Fence it, fill it: tile rectangles with fraction squares, find area and perimeter with fraction and decimal sides, solve for a missing side and real-world yards.",
+      topic: "Geometry", lessons: "Area & perimeter (5.GR.2.1)", url: "games/fence-fill/", art: "fence", glow: "rgba(95,214,138,.3)" },
+    { title: "Decimal Diner", skill: "Work each order ticket on paper-style stacks: line up the points to add and subtract, multiply then count decimal places, and divide decimals with long division.",
+      topic: "Decimals", lessons: "Decimal operations", url: "games/decimal-diner/", art: "diner", glow: "rgba(224,48,42,.28)" },
     { title: "Next game", skill: "A new cabinet is on its way. Check back soon!", topic: "", lessons: "", url: "", art: "soon", glow: "rgba(143,211,255,.15)" },
   ];
 
@@ -170,6 +451,21 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
       <path d="M28 80 L62 94 L96 80" stroke="#1b2450" stroke-width="2" fill="none"/>
       <rect x="104" y="20" width="46" height="18" rx="6" fill="#fff7e0"/><text x="127" y="33" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">V = B × h</text>
       <path d="M118 66 a16 8 0 1 1 -6 -10" stroke="#aab6e8" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M108 52 l4 5 l-6 1" stroke="#aab6e8" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>`,
+    fence: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="34" y="22" width="92" height="56" fill="#5fd68a" opacity=".85"/>
+      ${[0,1,2].map(i=>`<line x1="${34+i*30.7+30.7}" y1="22" x2="${34+i*30.7+30.7}" y2="78" stroke="#1b2450" stroke-width="1.2" stroke-dasharray="3 2"/>`).join('')}
+      <line x1="34" y1="50" x2="126" y2="50" stroke="#1b2450" stroke-width="1.2" stroke-dasharray="3 2"/>
+      <rect x="34" y="22" width="92" height="56" fill="none" stroke="#ff9a3c" stroke-width="5"/>
+      ${[34,65,96,126].map(x=>`<circle cx="${x}" cy="22" r="3.5" fill="#b85a00"/><circle cx="${x}" cy="78" r="3.5" fill="#b85a00"/>`).join('')}
+      <text x="80" y="94" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">2½ ft</text>
+      <text x="22" y="54" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">1.5</text>
+    </svg>`,
+    quad: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <path d="M22 78 L86 78 L72 40 L36 40 Z" fill="#ffb36b" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M50 78 l6 0 m-9 -4 l6 4 l-6 4 M50 40 m-3 -4 l6 4 l-6 4" stroke="#1b2450" stroke-width="2" fill="none"/>
+      <path d="M116 18 L142 44 L116 70 L90 44 Z" fill="#c9a7ff" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M102 28 l4 4 M128 28 l-4 4 M102 60 l4 -4 M128 60 l-4 -4" stroke="#1b2450" stroke-width="2.2"/>
+      <rect x="98" y="76" width="36" height="16" rx="5" fill="#fff7e0"/><text x="116" y="88" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">4 sides</text></svg>`,
     cubes: `<svg viewBox="0 0 160 100" aria-hidden="true">
       <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/>
       <rect x="24" y="24" width="20" height="5" rx="2.5" fill="#c8bfa2"/><ellipse cx="60" cy="27" rx="11" ry="8" fill="none" stroke="#ff9a3d" stroke-width="3"/><text x="60" y="31" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="11" text-anchor="middle">24</text>
@@ -178,22 +474,58 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
       <rect x="90" y="44" width="46" height="5" rx="2.5" fill="#c8bfa2"/>
       <rect x="24" y="62" width="88" height="5" rx="2.5" fill="#c8bfa2"/><path d="M24 72 H114" stroke="#4fb3ff" stroke-width="3.5" stroke-linecap="round"/>
       <text x="128" y="70" fill="#ffd23f" stroke="#1b2450" stroke-width=".8" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="middle">?</text></svg>`,
-    diner: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="50" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="24" text-anchor="middle">$4.75 + 2.3</text><text x="80" y="76" fill="#e0456b" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">= $7.05</text></svg>`,
-    fence: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="48" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">P = 2l + 2w</text><text x="80" y="74" fill="#2a8f5b" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">A = l × w</text></svg>`,
-    frac: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="60" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="24" text-anchor="middle">½ + ¼ = ¾</text></svg>`,
-    meas: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="48" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="22" text-anchor="middle">12 in = 1 ft</text><text x="80" y="74" fill="#3a4f9e" font-family="Baloo 2" font-weight="800" font-size="18" text-anchor="middle">1 kg = 1,000 g</text></svg>`,
     order: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="48" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="24" text-anchor="middle">(3 + 5) × 2</text><text x="80" y="76" fill="#e0456b" font-family="Baloo 2" font-weight="800" font-size="24" text-anchor="middle">= 16</text></svg>`,
-    plot: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><path d="M34 78 H130 M34 78 V22" stroke="#1b2450" stroke-width="3"/><path d="M58 78 V22 M82 78 V22 M106 78 V22 M34 58 H130 M34 40 H130" stroke="#c8bfa2" stroke-width="1"/><circle cx="82" cy="40" r="6" fill="#e0456b"/><text x="110" y="34" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="middle">(2, 2)</text></svg>`,
-    quad: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><rect x="26" y="34" width="34" height="34" fill="#8fd3ff" stroke="#1b2450" stroke-width="2.5"/><path d="M70 68 L84 34 L118 34 L104 68 Z" fill="#ffd23f" stroke="#1b2450" stroke-width="2.5"/><path d="M130 30 L142 51 L130 72 L118 51 Z" fill="#ff8fc7" stroke="#1b2450" stroke-width="2.5"/></svg>`,
+      <rect x="30" y="8" width="100" height="84" rx="6" fill="#fff7e0"/>
+      <text x="80" y="30" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">(8 + 4) × 3</text>
+      <path d="M43 34 H82" stroke="#c45f00" stroke-width="2.5"/>
+      <text x="40" y="54" fill="#5a6390" font-family="Baloo 2" font-weight="800" font-size="15">=</text>
+      <rect x="52" y="41" width="50" height="18" rx="5" fill="#ffd23f"/>
+      <text x="77" y="55" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">12 × 3</text>
+      <text x="40" y="80" fill="#5a6390" font-family="Baloo 2" font-weight="800" font-size="15">=</text>
+      <text x="54" y="80" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="15">36</text>
+      <rect x="104" y="66" width="38" height="18" rx="6" fill="#3ee08f"/><text x="123" y="79" fill="#06301b" font-family="Nunito" font-weight="800" font-size="9" text-anchor="middle">PEMDAS</text></svg>`,
     times: `<svg viewBox="0 0 160 100" aria-hidden="true">
-      <rect x="14" y="12" width="132" height="76" rx="8" fill="#fff7e0"/><text x="80" y="40" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="20" text-anchor="middle">  347</text><text x="80" y="60" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="20" text-anchor="middle">×  26</text><text x="80" y="82" fill="#e0456b" font-family="Baloo 2" font-weight="800" font-size="20" text-anchor="middle">9,022</text></svg>`,
+      <rect x="30" y="8" width="100" height="86" rx="8" fill="#fff7e0"/>
+      <text x="96" y="18" fill="#d6262f" font-family="Baloo 2" font-weight="800" font-size="9" text-anchor="middle">4</text>
+      <text x="118" y="34" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="end" letter-spacing="3">487</text>
+      <text x="44" y="50" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="16">×</text><text x="118" y="50" fill="#1570c9" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="end" letter-spacing="3">36</text>
+      <path d="M40 54 H122" stroke="#1b2450" stroke-width="2.5"/>
+      <text x="118" y="69" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="14" text-anchor="end" letter-spacing="3">2922</text>
+      <text x="118" y="84" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="14" text-anchor="end" letter-spacing="3">1461<tspan fill="#0f9488">0</tspan></text></svg>`,
+    frac: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="14" y="16" width="84" height="20" rx="4" fill="#fff7e0"/><rect x="14" y="16" width="56" height="20" rx="4" fill="#ffb36b"/>
+      ${[1,2].map(i=>`<path d="M${14+i*28} 16v20" stroke="#1b2450" stroke-width="2"/>`).join('')}<rect x="14" y="16" width="84" height="20" rx="4" fill="none" stroke="#1b2450" stroke-width="2.5"/>
+      <rect x="14" y="44" width="84" height="20" rx="4" fill="#fff7e0"/><rect x="14" y="44" width="21" height="20" fill="#8fd3ff"/>
+      ${[1,2,3].map(i=>`<path d="M${14+i*21} 44v20" stroke="#1b2450" stroke-width="2"/>`).join('')}<rect x="14" y="44" width="84" height="20" rx="4" fill="none" stroke="#1b2450" stroke-width="2.5"/>
+      <rect x="14" y="72" width="84" height="20" rx="4" fill="#fff7e0"/>${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<rect x="${14+i*7}" y="72" width="7" height="20" fill="${i<8?'#ffb36b':'#8fd3ff'}"/>`).join('')}<rect x="14" y="72" width="84" height="20" rx="4" fill="none" stroke="#1b2450" stroke-width="2.5"/>
+      <text x="130" y="38" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">2</text><path d="M122 42h16" stroke="#fff7e0" stroke-width="2.5"/><text x="130" y="57" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">3</text>
+      <text x="130" y="76" fill="#3ee08f" font-family="Baloo 2" font-weight="800" font-size="13" text-anchor="middle">+ 1/4</text></svg>`,
+    plot: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      ${[1,2,3,4,5].map(i=>`<path d="M${22+i*16} 84 V14 M22 ${84-i*14} H110" stroke="#2d4596" stroke-width="1.5"/>`).join('')}
+      <path d="M22 84 H114 M22 84 V10" stroke="#fff7e0" stroke-width="3" stroke-linecap="round"/>
+      <path d="M22 84 H70" stroke="#ff9b3d" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 4"/>
+      <path d="M70 84 V42" stroke="#4fc9ff" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 4"/>
+      <circle cx="70" cy="42" r="6" fill="#ff8fc7" stroke="#1b2450" stroke-width="2"/>
+      <g transform="translate(70 30)"><path d="M-14 -6 H14" stroke="#fff7e0" stroke-width="2.5"/><ellipse cx="-14" cy="-8" rx="8" ry="2.4" fill="#8fd3ff"/><ellipse cx="14" cy="-8" rx="8" ry="2.4" fill="#8fd3ff"/><rect x="-9" y="-6" width="18" height="10" rx="4" fill="#ffd23f"/></g>
+      <text x="136" y="36" fill="#fff7e0" font-family="Baloo 2" font-weight="800" font-size="14" text-anchor="middle">(<tspan fill="#ff9b3d">3</tspan>, <tspan fill="#4fc9ff">3</tspan>)</text>
+      <text x="136" y="70" fill="#ffd23f" font-family="Baloo 2" font-weight="800" font-size="12" text-anchor="middle">2, 4, 6…</text></svg>`,
+    measure: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <circle cx="66" cy="18" r="9" fill="#ffb36b" stroke="#1b2450" stroke-width="2.5" stroke-dasharray="4 2.4"/><circle cx="90" cy="14" r="6" fill="#ffd23f" stroke="#1b2450" stroke-width="2" stroke-dasharray="3 2"/>
+      <rect x="50" y="22" width="60" height="50" rx="9" fill="#ffb36b" stroke="#1b2450" stroke-width="2.5"/><rect x="58" y="32" width="44" height="22" rx="5" fill="#0c1830"/>
+      <text x="80" y="49" fill="#ffd23f" font-family="Baloo 2" font-weight="800" font-size="15" text-anchor="middle">× 12</text>
+      <rect x="4" y="34" width="40" height="28" rx="6" fill="#fff7e0"/><text x="24" y="53" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="13" text-anchor="middle">3 ft</text>
+      <rect x="116" y="34" width="40" height="28" rx="6" fill="#fff7e0" stroke="#3ee08f" stroke-width="2.5"/><text x="136" y="53" fill="#0a7f4f" font-family="Baloo 2" font-weight="800" font-size="13" text-anchor="middle">36 in</text>
+      <path d="M14 86 H146" stroke="#fff7e0" stroke-width="3" stroke-linecap="round"/>${[0,1,2,3].map(i=>`<path d="M${14+i*44} 80 v12" stroke="#fff7e0" stroke-width="2.5"/>`).join('')}</svg>`,
+    diner: `<svg viewBox="0 0 160 100" aria-hidden="true">
+      <rect x="46" y="8" width="68" height="86" rx="4" fill="#fff7e0"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="${46+i*14}" y="8" width="7" height="5" fill="#e0302a"/>`).join('')}
+      <text x="104" y="36" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="end">3.45</text>
+      <text x="104" y="56" fill="#1b2450" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="end">1.80</text>
+      <text x="56" y="56" fill="#5d6690" font-family="Baloo 2" font-weight="800" font-size="16">+</text>
+      <path d="M56 62 H106" stroke="#1b2450" stroke-width="2.5"/>
+      <text x="104" y="82" fill="#1f7ac2" font-family="Baloo 2" font-weight="800" font-size="16" text-anchor="end">5.25</text>
+      <circle cx="81" cy="34" r="2.6" fill="#e0302a"/><circle cx="81" cy="54" r="2.6" fill="#e0302a"/><circle cx="81" cy="80" r="2.6" fill="#e0302a"/>
+      <path d="M81 24 V86" stroke="#e0302a" stroke-width="1.2" stroke-dasharray="3 3" opacity=".6"/></svg>`,
     soon: `<svg viewBox="0 0 160 100" aria-hidden="true">
       <text x="80" y="62" fill="#3a4f9e" font-family="Baloo 2" font-weight="800" font-size="40" text-anchor="middle">?</text></svg>`,
   };
@@ -215,13 +547,14 @@ h1 span{color:var(--hl);text-shadow:0 0 22px rgba(255,210,63,.45)}
     hall.innerHTML = list.length ? list.map(g => {
       const live = !!g.url;
       return `<article class="cab${live ? "" : " soon"}" style="--glow:${g.glow}">
-        <div class="marq">${esc(g.title)}</div>
-        <div class="screen">${ART[g.art] || ART.soon}</div>
+        <div class="marq"><span>${esc(g.title)}</span></div>
+        ${(window.TDR_CAB||{})[g.title] ? `<div class="screen rl"><img src="cab/${window.TDR_CAB[g.title][0]}.webp" alt="${esc(window.TDR_CAB[g.title][2])}, the boss of ${esc(window.TDR_CAB[g.title][1])}" loading="lazy"></div>` : `<div class="screen">${ART[g.art] || ART.soon}</div>`}
         <div class="info">
+          ${(window.TDR_CAB||{})[g.title] ? `<div class="dist">${esc(window.TDR_CAB[g.title][1])} · Boss: <b>${esc(window.TDR_CAB[g.title][2])}</b></div>` : ""}
           <div class="skill">${esc(g.skill)}</div>
           ${live ? `<div class="tags"><span class="tag t">${esc(g.topic)}</span><span class="tag">${esc(g.lessons)}</span></div>` : ""}
         </div>
-        ${live ? `<a class="play" href="${esc(g.url)}" >${playIcon}Play</a>`
+        ${live ? `<a class="play" href="${esc(g.url)}" target="_blank" rel="noopener">${playIcon}Play</a>`
                : `<span class="play" aria-disabled="true">Coming soon</span>`}
       </article>`;
     }).join("") : `<p class="empty">No games in this topic yet.</p>`;
