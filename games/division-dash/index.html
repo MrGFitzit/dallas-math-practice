@@ -1266,12 +1266,12 @@ html.tdr-ar .tdr-scene .boss{display:none}
 </div>
 <script>
 {
-const MODES=[{k:'money',l:'💵 Money Story'},{k:'draw',l:'2.4 Draw to Solve'},{k:'rem',l:'2.5 Remainders'},{k:'mix',l:'Mixed'}];
+const MODES=[{k:'ld',l:'➗ Long Division'},{k:'money',l:'💵 Money Story'},{k:'draw',l:'2.4 Draw to Solve'},{k:'rem',l:'2.5 Remainders'},{k:'mix',l:'Mixed'}];
 const LEVELS=[{k:1,l:'1-digit divisor'},{k:2,l:'2-digit divisor'}];
 const ROUND=6;
 const lvl=()=>S.i===0?1:S.i<=2?2:3; // 1 = watch and drag along, 2 = hints on, 3 = on your own
 const LVLNAME={1:'Watch and drag along',2:'Hints on',3:'On your own'};
-let S={money:false,mlevel:1,slots:[],selSlot:null,slotKey:'',adjust:null,lastGuess:0,mode:'draw',level:2,steps:true,mult:false,guess:0,score:0,streak:0,i:0,firstOk:0,total:0,prob:null,phase:'intro',pos:0,tries:0,input:'',input2:'',coach:null,choice:null};
+let S={money:false,mlevel:1,slots:[],selSlot:null,slotKey:'',adjust:null,lastGuess:0,mode:'ld',level:1,steps:true,mult:false,guess:0,score:0,streak:0,i:0,firstOk:0,total:0,prob:null,phase:'intro',pos:0,tries:0,input:'',input2:'',coach:null,choice:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
@@ -1346,6 +1346,7 @@ function makeNums(level,needRem){
 }
 function newProb(){
   if(S.mode==='money') return newMoneyProb();
+  if(S.mode==='ld'){const {N,d}=makeNums(S.level,Math.random()<.5);return build({kind:'ld',type:'plain',t:{s:'Divide: {N} ÷ {d}',u:''},N,d})}
   const kind=S.mode==='mix'?(Math.random()<.5?'draw':'rem'):S.mode;
   if(kind==='draw'){
     const type=Math.random()<.5?'share':'measure';
@@ -1362,7 +1363,7 @@ function build(p){
   p.story=p.t.s.replace('{N}',fmt(p.N)).replace('{d}',p.d);
   p.unit=p.t.u; p.q=a.q; p.r=a.r;
   // phases for this problem
-  p.phases=p.kind==='draw'?['draw','setup','solve']:['eq','setup','solve','interp'];
+  p.phases=p.kind==='ld'?['solve']:p.kind==='draw'?['draw','setup','solve']:['eq','setup','solve','interp'];
   if(p.frac){p.phases.push('frac');p.fracTiles=shuffle([...new Set([p.r,p.d,p.q,p.d+p.r])].map(String))}
   p.setupOrder=shuffle([String(p.N),String(p.d)]);
   if(p.kind==='draw'){
@@ -1409,6 +1410,7 @@ function fitView(){clearTimeout(fitT);fitT=setTimeout(()=>{
 let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;S.fitKey='';if(S.phase!=='intro')render()});
 function stepPills(p){
   const names={draw:'Draw it',eq:'Write the equation',setup:'Set it up',solve:'Solve',interp:'What does the remainder mean?',frac:'Leftover as a fraction'};
+  if(p.phases.length<2) return '';
   const cur=p.phases.indexOf(S.phase);
   return `<div class="steps phases">${p.phases.map((ph,i)=>`<span class="${i<cur||S.phase==='done'?'ok':i===cur?'on':''}">${i+1}. ${names[ph]}</span>`).join('')}</div>`;
 }
@@ -1654,6 +1656,7 @@ function interpHTML(p){
 function answerSentence(p){
   if(p.dec) return `${moneyStr(p.N/p.d,true)} ${p.unit.replace(/^dollars /,'')}`;
   if(p.frac) return `${fmt(p.q)} ${p.r}/${p.d} ${p.unit}`;
+  if(p.kind==='ld') return `${fmt(p.N)} ÷ ${p.d} = ${fmt(p.q)}${p.r?` R${p.r}`:''}`;
   if(p.kind==='draw') return `${fmt(p.q)} ${p.unit}`;
   if(p.type==='frac') return `${fmt(p.q)} ${p.r}/${p.d} ${p.unit}`;
   return `${fmt(p.answer)} ${p.unit}`;
@@ -1845,6 +1848,17 @@ function renderIntro(){
   const exRem=lvl===1?{N:315,d:8,type:'up'}:{N:470,d:36,type:'up'};
   const showDraw=m!=='rem', showRem=m!=='draw'&&m!=='money';
   let h='<div class="ex">'+(moneyOn()?bigIdeaHTML():'');
+  if(m==='ld'){
+    const p=build({kind:'ld',type:'plain',t:{s:'Divide: {N} ÷ {d}',u:''},N:lvl===1?744:1152,d:lvl===1?6:32});
+    h+=`<h2>Watch first: long division, step by step</h2>${storyHTML(p)}
+     <ol><li><b>Set it up.</b> ${fmt(p.N)} is the dividend. It goes inside the house. ${p.d} is the divisor. It goes outside.</li>
+     <li><b>Divide, Multiply, Subtract, Compare, Bring down, Repeat.</b> ${p.d>=10?`Round ${p.d} to ${roundTen(p.d)} to estimate each digit, then multiply by ${p.d} to check.`:'Estimate each digit, then multiply to check.'}</li>
+     ${exSteps(p)}</ol>
+     ${boardHTML(p,0,true)}
+     <ol start="3"><li><b>Answer:</b> ${answerSentence(p)}. Check: ${fmt(p.q)} × ${p.d} = ${fmt(p.N)} ✓</li></ol>
+     <div class="btns"><button class="btn go" id="startSet">${S.prob&&S.i<ROUND&&S.phase==='intro'&&S.resume?'Back to my problem':'Start the set →'}</button></div></div>`;
+    $('game').innerHTML=h;afterCoach();return;
+  }
   if(showDraw){
     if(m==='money'){exDraw.type='share'}
     const t=m==='money'?MONEY[0]:exDraw.type==='share'?{s:'{N} trading cards are shared equally among {d} teams. How many cards does each team get?',u:'cards for each team'}:{s:'{N} eggs are packed {d} to a carton. How many cartons are filled?',u:'cartons'};
@@ -1880,12 +1894,12 @@ function renderIntro(){
 // ---------- back to your sheet (Learn -> Play -> Practice) ----------
 // Pages in the Decimals & Long Division packet (Part 2). Update here if the packet changes.
 const SHEET={pk:'Decimals & Long Division packet',
- draw:['Sets B and D','pages 16–17 and 20–21'],rem:['Sets C and G','pages 18–19 and 25'],mix:['Sets E, F and H','pages 22–24 and 26']};
+ ld:['Sets B, D and E','pages 16–17 and 20–23'],draw:['Sets B and D','pages 16–17 and 20–21'],rem:['Sets C and G','pages 18–19 and 25'],mix:['Sets E, F and H','pages 22–24 and 26']};
 const SHEET_ICON='<svg viewBox="0 0 40 48" aria-hidden="true"><path d="M4 2h22l10 10v34H4z" fill="#fff" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 2v10h10" fill="none" stroke="#1b2450" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 22h20M10 29h20M10 36h13" stroke="#8fd3ff" stroke-width="3" stroke-linecap="round"/></svg>';
 function sheetCard(stars){
   if(S.level===1) return `<div class="sheet">${SHEET_ICON}<div><b>Ready for 2-digit divisors?</b><small>Switch Level to 2-digit divisor and play again. Then go to your ${SHEET.pk}: Set A, page 15.</small></div></div>${window.TDSheet?TDSheet.html(SHEETP.l1):''}`;
   const t=S.mode==='money'?[null,SHEET.draw,SHEET.rem,null][S.mlevel||1]:SHEET[S.mode]; if(!t) return '';
-  return `<div class="sheet">${SHEET_ICON}<div><b>${stars>=2?'Back to your sheet':'One more set, then your sheet'}: ${t[0]}, ${t[1]}</b><small>${SHEET.pk}. Divide, Multiply, Subtract, Compare, Bring down, Repeat.</small></div></div>${window.TDSheet?TDSheet.html(SHEETP[S.mode==='money'?[null,'draw','rem',null][S.mlevel||1]:S.mode]):''}`;
+  return `<div class="sheet">${SHEET_ICON}<div><b>${stars>=2?'Back to your sheet':'One more set, then your sheet'}: ${t[0]}, ${t[1]}</b><small>${SHEET.pk}. Divide, Multiply, Subtract, Compare, Bring down, Repeat.</small></div></div>${window.TDSheet?TDSheet.html(SHEETP[S.mode==='money'?[null,'draw','rem',null][S.mlevel||1]:S.mode==='ld'?'draw':S.mode]):''}`;
 }
 function renderEnd(){
   const pct=S.total?S.firstOk/S.total:0, stars=pct>=.9?3:pct>=.75?2:pct>=.6?1:0;
@@ -1894,7 +1908,7 @@ function renderEnd(){
    <h2 style="font:800 32px 'Baloo 2',sans-serif;margin:8px 0">${S.firstOk} of ${S.total} steps right on the first try</h2>
    <p>${stars===3?'Division champion! Try the other lesson or Mixed next.':stars>=1?'Nice work. Play again to beat it.':'Keep going. Round the divisor to estimate, then multiply to check.'}</p>
    ${sheetCard(stars)}${S.tdRec&&window.TDTrack?TDTrack.card(S.tdRec):''}
-   <div class="btns"><button class="btn go" id="again">Play again</button>${S.mode!=='mix'?'<button class="btn sm" id="toMix">Try Mixed</button>':''}</div></div>`;
+   <div class="btns"><button class="btn go" id="again">Play again</button>${S.mode==='ld'?'<button class="btn sm" data-mode="draw">Next: 2.4 word problems</button>':S.mode!=='mix'?'<button class="btn sm" id="toMix">Try Mixed</button>':''}</div></div>`;
 }
 
 // ---------- scoring + feedback ----------
@@ -1915,7 +1929,7 @@ function nextPhase(){
   S.phase=i+1<p.phases.length?p.phases[i+1]:'done';
   if(S.phase==='done'){
     winSound();
-    S.coach=`<div class="coach good"><h2>Yes! ${esc(answerSentence(p))}</h2><p>${p.kind==='draw'?`${fmt(p.N)} ÷ ${p.d} = ${ansStr(p)}. The drawing showed us to divide, and the standard algorithm found the answer.`:interpWhy(p,true)}</p>
+    S.coach=`<div class="coach good"><h2>Yes! ${esc(answerSentence(p))}</h2><p>${p.kind==='ld'?`Check by multiplying: ${fmt(p.q)} × ${p.d}${p.r?` + ${p.r}`:''} = ${fmt(p.N)} ✓`:p.kind==='draw'?`${fmt(p.N)} ÷ ${p.d} = ${ansStr(p)}. The drawing showed us to divide, and the standard algorithm found the answer.`:interpWhy(p,true)}</p>
      <div class="btns" style="justify-content:flex-start;margin:0"><button class="btn go" id="next">${S.i+1<ROUND?'Next problem →':'See my stars'}</button></div></div>`;
     render();flashCab('cheer');return;
   }
