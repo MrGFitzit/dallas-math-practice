@@ -1,5 +1,4 @@
-<!DOCTYPE html><html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Division Dash</title>
 <meta name="claude:search" content="Division Dash is a night-blue arcade game for practicing long division with the standard algorithm. Players drag digits through Divide, Multiply, Subtract, Compare, Bring down and Repeat, solve word problems, and decide what a remainder means. A Money Story lesson shows each step as sharing dollar bills among friends, with a cartoon coach narrating.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -224,6 +223,86 @@ h1 span{color:var(--hl)}
 .money .tdc-av{width:76px;height:76px}
 .money .tdc-bub{font-size:16px;line-height:1.4}
 .money .tdc-bub b{color:#0d6b45}
+/* side layout: problem on the left, tiles and Check on the right (whiteboard, tablet, computer, phone sideways) */
+.split{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 18px}
+@media(min-width:640px) and (min-aspect-ratio:5/4){
+  .split{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center}
+  .split .sr{background:#13214f;border-radius:20px;padding:12px}
+  .split .sr .tray{display:grid;grid-template-columns:repeat(5,minmax(0,64px));justify-content:center;margin-top:8px}
+  .split .sr .tile{min-width:0;padding:0}
+  .split .sr .entry{margin-top:0}
+  .split .sr .chkrow{display:grid;justify-items:center;margin-top:0}
+  .split .sr .pick{margin-top:0}
+  .split .duo.two{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:1200px) and (min-aspect-ratio:5/4) and (min-height:700px){.wrap{max-width:1180px}.split .sr .tray{grid-template-columns:repeat(5,minmax(0,84px));gap:10px}.split .sr .tile{min-height:76px;font-size:36px}.split .sr .btn{font-size:22px;min-height:58px;padding:12px 28px}}
+/* short screens (phone sideways): tighten everything so it fits with no scrolling */
+@media(max-height:520px){
+  .cab{padding:10px 14px;margin-top:8px;border-radius:18px}
+  .prog{font-size:12px}
+  .story{font-size:15px;padding:6px 12px;margin:4px 0 2px}
+  .steps{margin:4px 0 2px;gap:4px}.steps span{font-size:11px;padding:2px 8px}
+  .ask{font-size:19px;margin:4px 0 0}.ask .sub{font-size:13px}
+  .boardwrap,.housewrap{margin:6px 0 2px}
+  .tile{min-height:42px;font-size:22px}.split .sr .tray{gap:6px}
+  .btn{min-height:40px;padding:8px 16px;font-size:16px}
+  .slot.big{--c:64px;min-width:64px;font-size:30px}.hbracket{height:64px}
+  .slot.mid{--c:46px;font-size:26px}
+  .vmul{padding:6px 12px;font-size:26px}
+  .split{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+  .split .sl>.phases{display:none}
+  .split .sr .tray{grid-template-columns:repeat(5,minmax(0,52px))}
+  .mult{gap:4px;margin-top:6px}.mult span{font-size:12px;padding:2px 6px}
+  .btns{margin-top:6px!important}
+}
+/* phones: scratch pad opens from a button so the tiles stay on screen */
+.scrbtn{display:none}
+@media(max-width:639px),(max-height:520px){.scratch{display:none}.scrbtn{display:inline-block;align-self:center}body.showscr .scratch{display:grid}}
+@media(max-width:639px){
+  .split .story{font-size:17px;padding:8px 12px;margin:6px 0 2px}
+  .split .sl>.phases{display:none}
+  .split .ask{font-size:21px;margin-top:6px}.split .ask .sub{font-size:14px}
+  .split .boardwrap{margin:8px 0 0}
+  .split .sr .tray{margin-top:8px}
+  .split .vmul{padding:6px 14px;font-size:28px}
+  .prog{align-items:center}
+}
+/* small screens: one-line multiply check (47 × 7 = _ _ _), shorter story and step list */
+@media(max-width:639px),(max-height:520px){
+  .vmul{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:28px}
+  .vmul .vline{display:none}
+  .vmul .x{margin:0 4px 0 0}
+  .vmul .vslots::before{content:'=';margin-right:8px;align-self:center}
+  .ph-solve .story{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;cursor:pointer}
+  .ph-solve .story.open{display:block}
+  .ph-solve .story:not(.open){line-height:1.35;max-height:calc(2.7em + 12px);padding-block:0;border-block:6px solid var(--tile)}
+  .scrbtn{font-size:13px!important;min-height:30px!important;padding:3px 12px!important;box-shadow:0 3px 0 #0d1640!important}
+  .chkrow{gap:8px;margin-top:8px}
+  .split .sl>.steps:not(.phases){flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding-bottom:2px}
+  .split .sl>.steps:not(.phases) span{flex:none}
+}
+/* whiteboard / big screen: use the whole width, big problem and big tiles kids can read from the back */
+@media(min-width:1500px) and (min-height:800px) and (min-aspect-ratio:5/4){
+  .wrap{max-width:min(1760px,96vw)}
+  .split{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px 36px}
+  .split .story{font-size:32px;padding:18px 26px}
+  .split .steps span{font-size:18px;padding:6px 16px}
+  .split .ask{font-size:46px}.split .ask .sub{font-size:22px}
+  .split .sr{padding:24px;border-radius:28px}
+  .split .sr .tray{grid-template-columns:repeat(5,minmax(0,124px));gap:14px}
+  .split .sr .tile{min-height:112px;font-size:56px;border-radius:20px}
+  .split .sr .btn{font-size:30px;min-height:76px;padding:14px 44px;border-radius:20px}
+  .split .sr .entry{font-size:48px}
+  .split .slot.mid{--c:92px;font-size:56px}
+  .split .slot.big{--c:120px;min-width:120px;font-size:56px}
+  .split .vmul{font-size:56px;padding:16px 28px}
+  .split .mult span{font-size:20px;padding:6px 12px}
+  .prog{font-size:18px}
+}
+/* slide to the next step */
+#game.slidein{animation:slidein .38s cubic-bezier(.2,.8,.2,1)}
+@keyframes slidein{from{transform:translateX(70px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#game.slidein{animation:none}}
 </style>
 </head><body>
 <div class="wrap">
@@ -359,9 +438,6 @@ window.TDCoach=(function(){
 
 
 <!-- TD-SHEET START --><script src="td-sheet.js"></script><script>window.SHEETP={"draw":{"pk":"dld","p":[16,17,20,21]},"rem":{"pk":"dld","p":[18,19,25]},"mix":{"pk":"dld","p":[22,23,24,26]},"l1":{"pk":"dld","p":[15]}};if(window.TDSheet)TDSheet.jump({"example":["[data-level=\"2\"]","[data-mode=\"draw\"]"],"draw":["[data-level=\"2\"]","[data-mode=\"draw\"]"],"remainders":["[data-level=\"2\"]","[data-mode=\"rem\"]"],"mixed":["[data-level=\"2\"]","[data-mode=\"mix\"]"]});</script><!-- TD-SHEET END -->
-
-
-
 <!-- TD-TRACK START (arcade play tracker, built by track/build_track.py; do not edit the copy inside a game) -->
 <style>
 .tdt-pill{position:fixed;bottom:10px;left:10px;opacity:.94;z-index:9998;font:800 14px Nunito,system-ui,sans-serif;background:#fff7e0;color:#1b2450;border:2px solid #1b2450;border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -547,6 +623,9 @@ window.TDCoach=(function(){
 })();
 </script>
 <!-- TD-TRACK END -->
+
+
+
 <!-- TD-REALM START (Number Realm story layer + battle arena, built by realm/build_realm.py; do not edit the copy inside a game) -->
 <style>
 .tdr-chip{position:fixed;right:10px;bottom:10px;z-index:9997;width:236px;background:linear-gradient(160deg,#2a1450,#120a2a);color:#fff;border:2px solid #b388ff;border-radius:16px;padding:8px 10px 9px;font:13px/1.3 Nunito,system-ui,sans-serif;box-shadow:0 4px 18px rgba(80,0,160,.45);user-select:none}
@@ -1313,11 +1392,25 @@ function renderChips(){
   $('modes').innerHTML='<span class="lab">Lesson:</span>'+MODES.map(m=>`<button class="chip" data-mode="${m.k}" aria-pressed="${m.k===S.mode}">${m.l}</button>`).join('');
   $('levels').innerHTML='<span class="lab">Level:</span>'+LEVELS.map(m=>`<button class="chip" data-level="${m.k}" aria-pressed="${m.k===S.level}">${m.l}</button>`).join('')+(S.mode==='money'?'<span class="lab" style="margin-left:10px">Money level:</span>'+MLEVELS.map(m=>`<button class="chip" data-mlevel="${m.k}" aria-pressed="${m.k===(S.mlevel||1)}">${m.l}</button>`).join(''):'');
 }
-function cellSize(L){let w=$('cab').clientWidth-60;if(moneyOn()&&S.phase==='solve'&&S.steps&&$('cab').clientWidth>=760) w=w*.46;return Math.max(30,Math.min(60,Math.floor(w/(L+3.2))))}
+function cellSize(L,rows=6){let w=$('cab').clientWidth-60;if(sideLayout()) w=w*.56;if(moneyOn()&&S.phase==='solve'&&S.steps&&$('cab').clientWidth>=760) w=w*.46;
+  // also fit the height, so the whole board and the tiles show without scrolling (phones in landscape, whiteboard)
+  const h=Math.floor(innerHeight*(sideLayout()?(innerHeight<=520?.44:innerWidth>=1500&&innerHeight>=800?.6:.5):.36)/(rows*1.05));
+  return Math.max(28,Math.min(innerWidth>=1500&&innerHeight>=800?124:innerWidth>=1200?76:60,Math.floor(w/(L+3.2)),h))}
+const sideLayout=()=>matchMedia('(min-width:640px) and (min-aspect-ratio:5/4)').matches;
+// keep the problem and its tiles on screen: scroll the game into view when part of it is cut off
+let fitT=0;
+function fitView(){clearTimeout(fitT);fitT=setTimeout(()=>{
+  const g=$('game');if(!g||S.phase==='intro'||S.phase==='done')return;
+  const r=g.getBoundingClientRect();
+  if(r.top>=0&&r.bottom<=innerHeight)return;
+  const top=r.top+scrollY-8;
+  window.scrollTo({top:r.height+16<=innerHeight?top:Math.min(top,r.bottom+scrollY-innerHeight+12),behavior:'smooth'});
+},60)}
+let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth===lastW)return;lastW=innerWidth;S.fitKey='';if(S.phase!=='intro')render()});
 function stepPills(p){
   const names={draw:'Draw it',eq:'Write the equation',setup:'Set it up',solve:'Solve',interp:'What does the remainder mean?',frac:'Leftover as a fraction'};
   const cur=p.phases.indexOf(S.phase);
-  return `<div class="steps">${p.phases.map((ph,i)=>`<span class="${i<cur||S.phase==='done'?'ok':i===cur?'on':''}">${i+1}. ${names[ph]}</span>`).join('')}</div>`;
+  return `<div class="steps phases">${p.phases.map((ph,i)=>`<span class="${i<cur||S.phase==='done'?'ok':i===cur?'on':''}">${i+1}. ${names[ph]}</span>`).join('')}</div>`;
 }
 function storyHTML(p,plain){
   let s=esc(p.story);
@@ -1341,12 +1434,14 @@ function render(){
   else if(S.phase==='interp') body=interpHTML(p);
   else if(S.phase==='frac') body=fracHTML(p);
   else if(S.phase==='done') body=doneHTML(p);
+  const sp=body.indexOf('<!--SIDE-->'),side=sp<0?'':body.slice(sp+11).trim();
+  if(sp>=0) body=side?`<div class="split ph-${S.phase}"><div class="sl">${storyHTML(p,lvl()===3)}${stepPills(p)}${body.slice(0,sp)}</div><div class="sr">${side}</div></div>`:body.slice(0,sp);
   g.innerHTML=`<div class="prog"><span>Problem ${S.i+1} of ${ROUND} <span class="lvlb l${lvl()}">${LVLNAME[lvl()]}</span></span><button class="btn sm" id="showEx" style="min-height:34px;padding:4px 12px;font-size:14px">See the example again</button></div>
-    ${storyHTML(p,lvl()===3)}${stepPills(p)}${body}<div id="coach">${S.coach||''}</div>`;
+    ${sp>=0&&side?'':storyHTML(p,lvl()===3)+stepPills(p)}${body}<div id="coach">${S.coach||''}</div>`;
   const inp=$('ans1');
   if(inp){inp.value=S.input;if(!matchMedia('(pointer:coarse)').matches) inp.focus({preventScroll:true})}
   const inp2=$('ans2'); if(inp2) inp2.value=S.input2;
-  setupScratch();afterCoach();
+  setupScratch();const tg=$('scrToggle');if(tg)tg.onclick=()=>{document.body.classList.toggle('showscr');setupScratch()};g.querySelectorAll('.ph-solve .story').forEach(e=>e.onclick=()=>e.classList.toggle('open'));afterCoach();if(key!==S.fitKey){if(S.fitKey){g.classList.remove('slidein');void g.offsetWidth;g.classList.add('slidein')}S.fitKey=key;fitView()}
 }
 
 // 2.4 bar models
@@ -1396,7 +1491,7 @@ function digitsRight(v,n){const s=String(v);const out=Array(n).fill('');for(let 
 
 // long division board
 function boardHTML(p,pos,showAll){
-  const a=algo(p.X||p.N,p.d), ss=subSteps(p), L=a.L, c=cellSize(L);
+  const a=algo(p.X||p.N,p.d), ss=subSteps(p), L=a.L, c=cellSize(L,2+a.steps.length*2);
   const done=t=>showAll||ss.findIndex(x=>x.t===t.t&&x.i===t.i)<pos;
   const cur=showAll?null:ss[pos];
   const isCur=(t,i)=>cur&&cur.t===t&&cur.i===i;
@@ -1439,8 +1534,10 @@ function boardHTML(p,pos,showAll){
     cells.forEach(x=>{if(x.r===r&&x.col<=s.col&&x.col>=s.col-Pw+1) x.cls+=' work'});
   }
   const map={};cells.forEach(x=>{map[x.r+':'+x.col]=x});
+  // only draw the rows that have work in them, so the tiles sit right under the problem (no empty gap)
+  const used=showAll?rows:Math.max(2,...cells.map(x=>x.r+1));
   let html='';
-  for(let r=0;r<rows;r++){
+  for(let r=0;r<used;r++){
     for(let col=-1;col<L;col++){
       const x=map[r+':'+col];
       if(col===-1){
@@ -1470,7 +1567,7 @@ function setupHTML(p){
      <div class="hbracket"></div>
      <div class="hcol"><small>dividend</small><div class="hbar">${slotSpan(1,p.N,'big wide')}</div></div>
    </div></div>
-   ${trayHTML(p.setupOrder)}`;
+   <!--SIDE-->${trayHTML(p.setupOrder)}`;
 }
 
 const DMSB=['Divide (estimate)','Multiply to check','Subtract','Compare','Bring down','Repeat'];
@@ -1492,7 +1589,7 @@ function vmulHTML(p,g){
       <div class="vr">${p.d}</div><div class="vr"><span class="x">×</span>${g}</div><div class="vline"></div>
       <div class="vslots">${gd.map((x,k)=>slotSpan(k,x,'mid')).join('')}</div>
     </div>
-    <div class="scratch"><div class="scrhead"><span>Scratch pad: draw it (area model or partial products)</span><button class="btn sm" id="scrClear" style="min-height:34px;padding:4px 12px;font-size:14px">Clear</button></div>
+    <button class="btn sm scrbtn" id="scrToggle" type="button">✏️ Scratch pad</button><div class="scratch"><div class="scrhead"><span>Scratch pad: draw it (area model or partial products)</span><button class="btn sm" id="scrClear" style="min-height:34px;padding:4px 12px;font-size:14px">Clear</button></div>
       <canvas id="scr" aria-label="Scratch pad for drawing"></canvas></div>
   </div>`;
 }
@@ -1533,7 +1630,7 @@ function solveHTML(p){
     body='';
   }
   const story=moneyOn()?moneyHTML(p,cur,L):'';
-  return `${pills}<div class="ask">${ask}<span class="sub"${sub?'':' hidden'}>${sub}</span></div><div class="duo${story?' two':''}">${boardHTML(p,S.pos,false)}${story}</div>${body}`;
+  return `${pills}<div class="ask">${ask}<span class="sub"${sub?'':' hidden'}>${sub}</span></div><div class="duo${story?' two':''}">${boardHTML(p,S.pos,false)}${story}</div><!--SIDE-->${body}`;
 }
 function padHTML(){
   return `<div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button data-key="${n}">${n}</button>`).join('')}<button class="bk" data-key="back" aria-label="Delete">⌫</button><button class="ck" data-key="check">Check</button></div>`;
@@ -1545,14 +1642,14 @@ function multHTML(p,P){
 }
 function quickHTML(p){
   return `<div class="ask">Solve ${fmt(p.N)} ÷ ${p.d} with the standard algorithm<span class="sub">Work it on paper, then type the quotient and the remainder (type 0 if nothing is left).</span></div>
-   <div class="entry"><span>${fmt(p.N)} ÷ ${p.d} =</span><input id="ans1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Quotient"><span>R</span><input id="ans2" class="sm" inputmode="numeric" autocomplete="off" aria-label="Remainder"></div>
+   <!--SIDE--><div class="entry"><span>${fmt(p.N)} ÷ ${p.d} =</span><input id="ans1" class="sm" inputmode="numeric" autocomplete="off" aria-label="Quotient"><span>R</span><input id="ans2" class="sm" inputmode="numeric" autocomplete="off" aria-label="Remainder"></div>
    ${padHTML()}${S.mult?multHTML(p,Infinity):''}`;
 }
 function interpHTML(p){
   const opts=[{k:'drop',v:fmt(p.q),t:'Drop the leftover'},{k:'up',v:fmt(p.q+1),t:'Add 1 for the leftover'},{k:'rem',v:fmt(p.r),t:'The leftover is the answer'},{k:'frac',v:`${fmt(p.q)} <sup>${p.r}</sup>⁄<sub>${p.d}</sub>`,t:'Make the leftover a fraction'}];
   return `${boardHTML(p,0,true)}<div class="ans">${fmt(p.N)} ÷ ${p.d} = <b>${fmt(p.q)} R${p.r}</b></div>
    <div class="ask">Now read the question again. What is the answer?<span class="sub">The remainder is ${p.r}. What should we do with it?</span></div>
-   <div class="pick">${opts.map(o=>`<button class="btn interp" data-interp="${o.k}"><b>${o.v}</b><small>${o.t}</small></button>`).join('')}</div>`;
+   <!--SIDE--><div class="pick">${opts.map(o=>`<button class="btn interp" data-interp="${o.k}"><b>${o.v}</b><small>${o.t}</small></button>`).join('')}</div>`;
 }
 function answerSentence(p){
   if(p.dec) return `${moneyStr(p.N/p.d,true)} ${p.unit.replace(/^dollars /,'')}`;
@@ -1686,7 +1783,7 @@ function fracHTML(p){
   return `${boardHTML(p,0,true)}<div class="ans">${ansLine(p)}</div>
    <div class="ask">${ask}<span class="sub"${sub?'':' hidden'}>${sub}</span></div>
    <div class="housewrap"><div class="mixed"><span>${fmt(p.q)}</span><span class="fracbox">${slotSpan(0,p.r,'big')}<i class="fbar"></i>${slotSpan(1,p.d,'big')}</span><span class="unit">dollars</span></div></div>
-   ${trayHTML(p.fracTiles)}${moneyOn()?moneyFracHTML(p):''}`;
+   <!--SIDE-->${trayHTML(p.fracTiles)}${moneyOn()?moneyFracHTML(p):''}`;
 }
 function moneyFracHTML(p){
   const W=(p.t&&p.t.g)||'friends',W1=(p.t&&p.t.g1)||'friend';fOne=W1;centsOn=false;
