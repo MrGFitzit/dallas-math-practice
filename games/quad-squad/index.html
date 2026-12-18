@@ -1366,5 +1366,109 @@ try{TDTrack.init({game:'quad-squad'})}catch(e){}
 stat();setMode(location.hash.slice(1)||'detective');
 })();
 </script>
+<!-- TD-FIT START (one-screen layout: problem first, levels/options/battle in menu buttons) -->
+<style>
+.tdf-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.tdf-bar button{font:inherit;font-weight:800;font-size:15px;border:2px solid rgba(255,255,255,.28);background:rgba(15,20,60,.72);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;backdrop-filter:blur(4px)}
+.tdf-bar button:hover,.tdf-bar button:focus-visible{border-color:#ffd84a}
+.tdf-bar #tdfLvl{background:#ffd84a;color:#1b1340;border-color:#ffd84a}
+.tdf-bar #tdfLvl span{overflow:hidden;text-overflow:ellipsis}
+.tdf-bar #tdfBat.hit{animation:tdfHit .6s}
+@keyframes tdfHit{30%{transform:scale(1.12);background:#e0245e}}
+.tdf-scrim{position:fixed;inset:0;background:rgba(5,8,30,.55);z-index:900;display:none}
+.tdf-dr{position:fixed;left:50%;top:12px;transform:translate(-50%,-120%);width:min(760px,94vw);max-height:calc(100dvh - 24px);overflow:auto;z-index:901;background:#141a4a;border:2px solid rgba(255,255,255,.25);border-radius:18px;padding:14px 14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.5);transition:transform .28s ease;visibility:hidden}
+.tdf-dr.open{transform:translate(-50%,0);visibility:visible}
+body.tdf-open .tdf-scrim{display:block}
+.tdf-dr h3{margin:0 0 10px;font-size:18px;color:#ffd84a;display:flex;justify-content:space-between;align-items:center}
+.tdf-dr h3 button{font:inherit;font-size:15px;font-weight:800;border:0;border-radius:999px;padding:6px 12px;background:#fff;color:#1b1340;cursor:pointer}
+.tdf-dr .modes,.tdf-dr .opts{margin:0!important;display:flex!important;flex-wrap:wrap;gap:8px}
+.tdf-dr .tdr-arena{margin:0!important}
+.tdf-dr label.opt,.tdf-dr .opts label{display:flex;margin:4px 0}
+@media (prefers-reduced-motion:reduce){.tdf-dr{transition:none}.tdf-bar #tdfBat.hit{animation:none}}
+/* compact header so the problem starts near the top */
+.wrap > .top{margin-bottom:0!important}
+@media (max-width:700px){
+  .wrap > .top h1{font-size:26px!important;margin:0!important}
+  .wrap > .top .brand{display:none}
+  .wrap > .top .stat{padding:4px 8px!important;min-width:0!important}
+  .wrap > .top .stat b{font-size:17px!important}
+  .wrap > .top .stat small{font-size:10px!important}
+  .wrap > .top{flex-wrap:nowrap!important;align-items:center!important;gap:8px!important}
+  .wrap > .top .stats{margin:0!important;flex-wrap:nowrap!important}
+  .tdf-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px 0 8px}
+  .tdf-bar button{font-size:14px;padding:7px 11px;flex:0 0 auto}
+  .tdf-bar #tdfLvl{flex:0 1 auto;min-width:0}
+  .wrap > .game > .stagebox{min-height:0!important}
+  .wrap > .game{gap:10px!important}
+}
+@media (max-height:520px) and (orientation:landscape){
+  .wrap > .top h1{font-size:22px!important;margin:0!important}
+  .wrap > .top .brand{display:none}
+  .wrap > .top .stat{padding:2px 8px!important}
+  .tdf-bar{margin:2px 0 6px}
+  .tdf-bar button{padding:5px 10px;font-size:13px}
+}
+</style>
+<div class="tdf-scrim" id="tdfScrim"></div>
+<script>
+(()=>{
+  const wrap=document.querySelector('.wrap');if(!wrap)return;
+  const top=wrap.querySelector(':scope > .top');
+  const main=wrap.querySelector(':scope > .game')||wrap.querySelector(':scope > .cab');
+  if(!top||!main)return;
+  const modes=wrap.querySelector(':scope > .modes');
+  const bar=document.createElement('div');bar.className='tdf-bar';bar.setAttribute('role','toolbar');bar.setAttribute('aria-label','Game menu');
+  bar.innerHTML='<button type="button" id="tdfLvl" aria-haspopup="dialog">📚 <span>Level</span> ▾</button><button type="button" id="tdfOpt" aria-haspopup="dialog">⚙️ Options</button><button type="button" id="tdfBat" aria-haspopup="dialog" hidden>⚔️ <span>Battle</span></button>';
+  top.after(bar);
+  const scrim=document.getElementById('tdfScrim');
+  const mk=(id,title)=>{const d=document.createElement('div');d.className='tdf-dr';d.id=id;d.setAttribute('role','dialog');d.setAttribute('aria-label',title);
+    d.innerHTML='<h3><span>'+title+'</span><button type="button" class="tdf-x">Close ✕</button></h3>';document.body.appendChild(d);d.querySelector('.tdf-x').onclick=closeAll;return d};
+  const drL=mk('tdfDrLvl','Pick a level'),drO=mk('tdfDrOpt','Options'),drB=mk('tdfDrBat','Boss battle');
+  function closeAll(){for(const d of [drL,drO,drB])d.classList.remove('open');document.body.classList.remove('tdf-open')}
+  function open(d){const was=d.classList.contains('open');closeAll();if(was)return;d.classList.add('open');document.body.classList.add('tdf-open')}
+  scrim.onclick=closeAll;addEventListener('keydown',e=>{if(e.key==='Escape')closeAll()});
+  const bL=document.getElementById('tdfLvl'),bO=document.getElementById('tdfOpt'),bB=document.getElementById('tdfBat');
+  bL.onclick=()=>open(drL);bO.onclick=()=>open(drO);bB.onclick=()=>open(drB);
+  /* options: any checkbox labels in the header area */
+  const optBits=[...wrap.querySelectorAll(':scope > .opts, :scope > label.opt, :scope > .modes label.opt')];
+  optBits.forEach(o=>drO.appendChild(o));
+  if(!optBits.length)bO.hidden=true;
+  if(modes){drL.appendChild(modes);
+    const lab=()=>{const on=modes.querySelector('[aria-pressed="true"]');bL.querySelector('span').textContent=on?on.textContent.trim():'Level'};
+    lab();new MutationObserver(lab).observe(modes,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed']});
+    modes.addEventListener('click',e=>{if(e.target.closest('button'))setTimeout(()=>{closeAll();lab();scrollTo({top:0,behavior:'smooth'})},60)});
+  } else bL.hidden=true;
+  /* battle panel: the Number Realm layer adds it a moment after load */
+  let arena=null;
+  const grab=()=>{const a=wrap.querySelector(':scope > .tdr-arena')||document.querySelector('.tdr-arena');
+    if(!a||a===arena)return;arena=a;drB.appendChild(a);bB.hidden=false;
+    const hp=()=>{const m=a.textContent.match(/HP\s*\d+\s*\/\s*\d+/);
+      bB.querySelector('span').textContent=m?'Battle · '+m[0]:'Battle';};
+    hp();let last=bB.textContent;
+    new MutationObserver(()=>{hp();if(bB.textContent!==last){last=bB.textContent;bB.classList.remove('hit');void bB.offsetWidth;bB.classList.add('hit')}}).observe(a,{subtree:true,childList:true,characterData:true});
+  };
+  grab();new MutationObserver(grab).observe(wrap,{childList:true});setTimeout(grab,800);setTimeout(grab,2500);
+  /* computers and whiteboards: size the game to fill the screen without scrolling */
+  let z=1;
+  /* Safari on iPhone/iPad handles CSS zoom differently (taps can land off target), so it keeps the normal size */
+  const noZoom=/AppleWebKit/.test(navigator.userAgent)&&!/Chrome\/|Edg\//.test(navigator.userAgent);
+  const fit=()=>{
+    const W=innerWidth,H=innerHeight;
+    if(W<900||H<600||noZoom){if(z!==1){z=1;wrap.style.zoom=''}return}
+    const r=main.getBoundingClientRect();
+    const nb=(r.bottom+scrollY)/z, nw=wrap.getBoundingClientRect().width/z;
+    let t=Math.max(.72,Math.min((H-14)/nb,(W*.97)/nw,1.7));
+    if(t>.97&&t<1.05)t=1;
+    if(Math.abs(t-z)<.03)return;
+    z=t;wrap.style.zoom=t===1?'':t.toFixed(3);
+  };
+  let rt;const later=()=>{clearTimeout(rt);rt=setTimeout(fit,120)};
+  addEventListener('resize',later);
+  if(window.ResizeObserver)new ResizeObserver(later).observe(main);
+  setTimeout(fit,300);setTimeout(fit,1500);
+  window.__tdfFit=fit;
+})();
+</script>
+<!-- TD-FIT END -->
 </body>
 </html>
