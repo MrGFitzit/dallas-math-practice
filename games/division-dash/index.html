@@ -1268,8 +1268,14 @@ html.tdr-ar .tdr-scene .boss{display:none}
 {
 const MODES=[{k:'ld',l:'➗ Long Division'},{k:'money',l:'💵 Money Story'},{k:'draw',l:'2.4 Draw to Solve'},{k:'rem',l:'2.5 Remainders'},{k:'mix',l:'Mixed'}];
 const LEVELS=[{k:1,l:'1-digit divisor'},{k:2,l:'2-digit divisor'}];
-const ROUND=6;
-const lvl=()=>S.i===0?1:S.i<=2?2:3; // 1 = watch and drag along, 2 = hints on, 3 = on your own
+// ---------- game lab (?lab on the link): every number that shapes the play lives here ----------
+// Change a default here after Mr. Dallas tunes it in the lab and pastes back "Copy settings".
+const LAB_DEF={round:6,watch:1,hints:2,d1min:3,d1max:9,q1min:24,q1max:480,d2min:12,d2max:48,q2min:13,q2max:99,q2big:.35,q2bigmin:101,q2bigmax:260,minN:100,maxN:9999,minSteps:2,zeros:false,remLD:.5,mixRem:.5,star3:.9,star2:.75,star1:.6,board:1};
+const LABON=/(^|[?&#])lab(=|&|$)/.test(location.search.slice(1))||/(^|[#&])lab(=|&|$)/.test(location.hash.slice(1));
+const LAB=Object.assign({},LAB_DEF);
+if(LABON){try{Object.assign(LAB,(JSON.parse(localStorage.getItem('td-lab:division-dash'))||{}).cur||{})}catch(e){}}
+let ROUND=LAB.round;
+const lvl=()=>S.i<LAB.watch?1:S.i<LAB.watch+LAB.hints?2:3; // 1 = watch and drag along, 2 = hints on, 3 = on your own
 const LVLNAME={1:'Watch and drag along',2:'Hints on',3:'On your own'};
 let S={money:false,mlevel:1,slots:[],selSlot:null,slotKey:'',adjust:null,lastGuess:0,mode:'ld',level:1,steps:true,mult:false,guess:0,score:0,streak:0,i:0,firstOk:0,total:0,prob:null,phase:'intro',pos:0,tries:0,input:'',input2:'',coach:null,choice:null};
 const $=id=>document.getElementById(id);
@@ -1330,24 +1336,25 @@ function algo(N,d){
 }
 function okNumbers(N,d){
   const a=algo(N,d);
-  if(a.steps.some(s=>s.q===0)) return false; // keep zeros in the quotient out of review problems
-  return a.steps.length>=2;
+  if(!LAB.zeros&&a.steps.some(s=>s.q===0)) return false; // keep zeros in the quotient out of review problems
+  return a.steps.length>=LAB.minSteps;
 }
 function makeNums(level,needRem){
-  for(let t=0;t<500;t++){
+  const span=(a,b)=>rr(Math.min(a,b),Math.max(a,b));
+  for(let t=0;t<2000;t++){
     let d,q;
-    if(level===1){d=rr(3,9);q=rr(24,480)}
-    else{d=rr(12,48);q=Math.random()<.65?rr(13,99):rr(101,260)}
+    if(level===1){d=span(LAB.d1min,LAB.d1max);q=span(LAB.q1min,LAB.q1max)}
+    else{d=span(LAB.d2min,LAB.d2max);q=Math.random()<LAB.q2big?span(LAB.q2bigmin,LAB.q2bigmax):span(LAB.q2min,LAB.q2max)}
     const r=needRem?rr(1,d-1):0, N=q*d+r;
-    if(N<100||N>9999) continue;
+    if(N<Math.min(LAB.minN,LAB.maxN)||N>Math.max(LAB.minN,LAB.maxN)||N>9999) continue;
     if(okNumbers(N,d)) return {N,d};
   }
   return level===1?{N:756,d:6}:{N:1248,d:26};
 }
 function newProb(){
   if(S.mode==='money') return newMoneyProb();
-  if(S.mode==='ld'){const {N,d}=makeNums(S.level,Math.random()<.5);return build({kind:'ld',type:'plain',t:{s:'Divide: {N} ÷ {d}',u:''},N,d})}
-  const kind=S.mode==='mix'?(Math.random()<.5?'draw':'rem'):S.mode;
+  if(S.mode==='ld'){const {N,d}=makeNums(S.level,Math.random()<LAB.remLD);return build({kind:'ld',type:'plain',t:{s:'Divide: {N} ÷ {d}',u:''},N,d})}
+  const kind=S.mode==='mix'?(Math.random()<LAB.mixRem?'rem':'draw'):S.mode;
   if(kind==='draw'){
     const type=Math.random()<.5?'share':'measure';
     const t=pickOne(type==='share'?SHARE:MEASURE);
@@ -1396,7 +1403,7 @@ function renderChips(){
 function cellSize(L,rows=6){let w=$('cab').clientWidth-60;if(sideLayout()) w=w*.56;if(moneyOn()&&S.phase==='solve'&&S.steps&&$('cab').clientWidth>=760) w=w*.46;
   // also fit the height, so the whole board and the tiles show without scrolling (phones in landscape, whiteboard)
   const h=Math.floor(innerHeight*(sideLayout()?(innerHeight<=520?.44:innerWidth>=1500&&innerHeight>=800?.6:.5):.36)/(rows*1.05));
-  return Math.max(28,Math.min(innerWidth>=1500&&innerHeight>=800?124:innerWidth>=1200?76:60,Math.floor(w/(L+3.2)),h))}
+  return Math.max(20,Math.round(LAB.board*Math.max(28,Math.min(innerWidth>=1500&&innerHeight>=800?124:innerWidth>=1200?76:60,Math.floor(w/(L+3.2)),h))))}
 const sideLayout=()=>matchMedia('(min-width:640px) and (min-aspect-ratio:5/4)').matches;
 // keep the problem and its tiles on screen: scroll the game into view when part of it is cut off
 let fitT=0;
@@ -1902,7 +1909,7 @@ function sheetCard(stars){
   return `<div class="sheet">${SHEET_ICON}<div><b>${stars>=2?'Back to your sheet':'One more set, then your sheet'}: ${t[0]}, ${t[1]}</b><small>${SHEET.pk}. Divide, Multiply, Subtract, Compare, Bring down, Repeat.</small></div></div>${window.TDSheet?TDSheet.html(SHEETP[S.mode==='money'?[null,'draw','rem',null][S.mlevel||1]:S.mode==='ld'?'draw':S.mode]):''}`;
 }
 function renderEnd(){
-  const pct=S.total?S.firstOk/S.total:0, stars=pct>=.9?3:pct>=.75?2:pct>=.6?1:0;
+  const pct=S.total?S.firstOk/S.total:0, stars=pct>=LAB.star3?3:pct>=LAB.star2?2:pct>=LAB.star1?1:0;
   if(!S.tdRec){try{S.tdRec=TDTrack.round({mode:S.mode,stars,total:S.total,first:S.firstOk,right:S.total})}catch(e){}}
   $('game').innerHTML=`<div class="end"><div class="big">${'★'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
    <h2 style="font:800 32px 'Baloo 2',sans-serif;margin:8px 0">${S.firstOk} of ${S.total} steps right on the first try</h2>
@@ -2172,9 +2179,44 @@ let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{read
 
 function start(saved){
   if(saved&&saved.mode){Object.assign(S,saved)}
+  if(LABON&&window.TDTrack){TDTrack.answer=()=>{};TDTrack.roundStart=()=>{};TDTrack.round=()=>({id:'lab'});TDTrack.card=()=>'<p style="font-weight:800">Lab mode: this round was not saved or sent.</p>'}
   try{TDTrack.init({game:'division-dash'})}catch(e){}
+  if(LABON) startLab();
   $('optSteps').checked=S.steps;$('optMult').checked=S.mult;$('optMoney').checked=!!S.money;
   renderChips();updateStats();render();
+}
+function startLab(){
+  const R=(k,label,group,min,max,step,pct)=>({k,label,group,min,max,step,pct});
+  const go=()=>TDLab.init({game:'division-dash',title:'Division Dash',defaults:LAB_DEF,values:LAB,
+    params:[
+      R('round','Problems per round','Round',3,12,1),
+      R('watch','Problems on "Watch and drag along"','Round',0,6,1),
+      R('hints','Problems on "Hints on" (then on your own)','Round',0,6,1),
+      R('d1min','Smallest divisor','Level 1: 1-digit divisor',2,9,1),
+      R('d1max','Largest divisor','Level 1: 1-digit divisor',2,9,1),
+      R('q1min','Smallest quotient','Level 1: 1-digit divisor',10,999,1),
+      R('q1max','Largest quotient','Level 1: 1-digit divisor',10,1500,1),
+      R('d2min','Smallest divisor','Level 2: 2-digit divisor',10,99,1),
+      R('d2max','Largest divisor','Level 2: 2-digit divisor',10,99,1),
+      R('q2min','Smallest 2-digit quotient','Level 2: 2-digit divisor',10,99,1),
+      R('q2max','Largest 2-digit quotient','Level 2: 2-digit divisor',10,99,1),
+      R('q2big','Share with a 3-digit quotient','Level 2: 2-digit divisor',0,1,.05,1),
+      R('q2bigmin','Smallest 3-digit quotient','Level 2: 2-digit divisor',100,999,1),
+      R('q2bigmax','Largest 3-digit quotient','Level 2: 2-digit divisor',100,999,1),
+      R('minN','Smallest dividend','Both levels',10,9999,10),
+      R('maxN','Largest dividend','Both levels',100,9999,10),
+      R('minSteps','Fewest divide steps','Both levels',1,4,1),
+      {k:'zeros',label:'Allow a 0 in the quotient',group:'Both levels',type:'check'},
+      R('remLD','Long Division: share with a remainder','Problem mix',0,1,.05,1),
+      R('mixRem','Mixed: share of remainder stories','Problem mix',0,1,.05,1),
+      R('star3','3 stars at (first-try right)','Stars',.3,1,.05,1),
+      R('star2','2 stars at','Stars',.2,1,.05,1),
+      R('star1','1 star at','Stars',0,1,.05,1),
+      R('board','Board and tile size','Look',.6,1.6,.05)],
+    apply(v){Object.assign(LAB,v);ROUND=LAB.round;readInput();render()},
+    actions:[{label:'New problem',fn:()=>{if(S.phase==='intro'||S.i>=ROUND)startRound();else nextProb()}},{label:'Restart round',fn:startRound}]});
+  if(window.TDLab) return go();
+  const s=document.createElement('script');s.src='../_lab/td-lab.js';s.onload=go;document.head.appendChild(s);
 }
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
