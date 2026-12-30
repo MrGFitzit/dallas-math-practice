@@ -1487,5 +1487,27 @@ body.tdf-open .tdf-scrim{display:block}
 })();
 </script>
 <!-- TD-FIT END -->
+<!-- TD-HOME START (way back to the arcade; shows only when the arcade opened this game with ?from=list or ?from=map) -->
+<style>
+.tdh-back{font:800 15px/1 Nunito,system-ui,sans-serif;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;margin-right:14px;border-radius:999px;border:2px solid rgba(255,255,255,.28);background:rgba(15,20,60,.72);color:#fff;text-decoration:none;white-space:nowrap;flex:0 0 auto}
+.tdh-back:hover,.tdh-back:focus-visible{border-color:#ffd84a}
+.wrap > .top.tdh{justify-content:flex-start!important;align-items:center!important}
+.wrap > .top.tdh > .stats{margin-left:auto!important}
+@media (max-width:700px){.tdh-back{width:44px;padding:0;margin-right:2px;justify-content:center}.tdh-back span{display:none}.wrap > .top.tdh{flex-wrap:nowrap!important}.wrap > .top.tdh h1{font-size:24px!important}}
+</style>
+<script>
+(()=>{
+  const from=new URLSearchParams(location.search).get('from');
+  if(from!=='list'&&from!=='map')return;
+  const top=document.querySelector('.wrap > .top');if(!top)return;
+  const a=document.createElement('a');a.className='tdh-back';
+  a.href='../../index.html#'+(from==='map'?'realm':'hall');
+  const label=from==='map'?'World Map':'All games';
+  a.setAttribute('aria-label','Back to '+label);
+  a.innerHTML='← <span>'+label+'</span>';
+  top.classList.add('tdh');top.prepend(a);
+})();
+</script>
+<!-- TD-HOME END -->
 </body>
 </html>
