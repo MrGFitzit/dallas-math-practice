@@ -52,7 +52,7 @@ const scene = new THREE.Scene(); scene.background = new THREE.Color(TH.sky); sce
 const cam = new THREE.PerspectiveCamera(62, 16 / 9, .1, 240);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x554466, 1.5));
 const sun = new THREE.DirectionalLight(0xffffff, 1.7); sun.position.set(3, 8, 6); scene.add(sun);
-function resize() { const w = cv.clientWidth || 960, h = cv.clientHeight || 540; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }
+function resize() { const w = cv.clientWidth || 960, h = cv.clientHeight || 540; R.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5, Math.max(1, 2400 / w))); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix() }
 window.addEventListener('resize', resize);
 const TL = new THREE.TextureLoader();
 const tex = (u, rep) => { const t = TL.load(u); t.encoding = THREE.sRGBEncoding; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]) } t.anisotropy = 4; return t };
